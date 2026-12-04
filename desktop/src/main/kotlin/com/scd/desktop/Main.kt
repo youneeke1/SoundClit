@@ -31,6 +31,7 @@ private val Blue = Color(0xFF72C9F4)
 private val Muted = Color(0xFF8DA4B4)
 
 fun main() = application {
+    DesktopPlayer.initialize()
     Window(onCloseRequest = ::exitApplication, title = "SoundClit Desktop") {
         MaterialTheme(colorScheme = darkColorScheme(background = Ink, surface = Panel, primary = Blue,
             onBackground = Color(0xFFEAF6FC), onSurface = Color(0xFFEAF6FC))) { DesktopShell() }
@@ -58,6 +59,23 @@ private fun DesktopShell() {
             try { task(); status = "Ready" }
             catch (e: Exception) { status = e.message ?: "Request failed" }
             finally { busy = false }
+        }
+    }
+
+    fun playTrack(track: MusicItem, source: List<MusicItem>) {
+        val index = source.indexOfFirst { it.urn == track.urn }.coerceAtLeast(0)
+        DesktopPlayer.setQueue(source, index)
+        selectedTrack = track
+        runTask("Resolving audio stream…") {
+            val url = SoundCloudGateway.resolvePlayableUrl(track)
+            DesktopPlayer.playUrl(url, track)
+        }
+    }
+    DesktopPlayer.onRequestTrack = { track ->
+        runTask("Loading next track…") {
+            val url = SoundCloudGateway.resolvePlayableUrl(track)
+            selectedTrack = track
+            DesktopPlayer.playUrl(url, track)
         }
     }
 
@@ -156,7 +174,7 @@ private fun DesktopShell() {
                             if(items.isEmpty()) Text(if(busy) "Loading…" else "No tracks yet. Search for music or refresh this section.", color=Muted, modifier=Modifier.padding(top=14.dp))
                             LazyColumn(Modifier.fillMaxSize()) {
                                 items(items, key={it.urn}) { track ->
-                                    TrackRow(track, selectedTrack==track, onClick={ selectedTrack=track })
+                                    TrackRow(track, selectedTrack==track, onClick={ playTrack(track, items) })
                                 }
                             }
                         }
@@ -177,7 +195,7 @@ private fun DesktopShell() {
                                 if(likedTracks.isEmpty()) Text("No liked tracks loaded yet.", color=Muted)
                                 LazyColumn(Modifier.fillMaxSize()) {
                                     items(likedTracks,key={it.urn}) { track ->
-                                        TrackRow(track, selectedTrack==track, onClick={ selectedTrack=track })
+                                        TrackRow(track, selectedTrack==track, onClick={ playTrack(track, likedTracks) })
                                     }
                                 }
                             } else {
@@ -209,13 +227,23 @@ private fun DesktopShell() {
                 Text(selectedTrack?.artist ?: "Select a track", color=Muted, fontSize=11.sp)
             }
             Spacer(Modifier.weight(1f))
-            IconButton(onClick={}) { Icon(Icons.Default.SkipPrevious,null,tint=Muted) }
-            IconButton(onClick={ selectedTrack?.permalink?.let { runCatching { Desktop.getDesktop().browse(URI(it)) } } }) {
-                Icon(Icons.Default.PlayCircleFilled,null,tint=Blue,modifier=Modifier.size(38.dp))
+            IconButton(onClick={ DesktopPlayer.previousTrack() }) { Icon(Icons.Default.SkipPrevious,null,tint=Muted) }
+            IconButton(enabled=selectedTrack!=null, onClick={ DesktopPlayer.toggle() }) {
+                Icon(if(DesktopPlayer.playing.value) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled,null,tint=Blue,modifier=Modifier.size(38.dp))
             }
-            IconButton(onClick={}) { Icon(Icons.Default.SkipNext,null,tint=Muted) }
-            Spacer(Modifier.weight(1f))
-            Text("Playback engine integration pending", color=Muted, fontSize=11.sp)
+            IconButton(onClick={ DesktopPlayer.nextTrack() }) { Icon(Icons.Default.SkipNext,null,tint=Muted) }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.width(230.dp)) {
+                val duration = DesktopPlayer.durationMs.value
+                val position = DesktopPlayer.positionMs.value
+                Slider(
+                    value = if(duration>0) position.toFloat().coerceIn(0f,duration.toFloat()) else 0f,
+                    onValueChange = { DesktopPlayer.seekTo(it.toLong()) },
+                    valueRange = 0f..(duration.coerceAtLeast(1L).toFloat()),
+                    enabled = duration>0
+                )
+                Text(if(DesktopPlayer.error.value!=null) DesktopPlayer.error.value!! else if(duration>0) "${position/1000}s / ${duration/1000}s" else "SoundCloud playback", color=if(DesktopPlayer.error.value!=null) Color(0xFFFF9A8A) else Muted, fontSize=10.sp)
+            }
         }
     }
 }
