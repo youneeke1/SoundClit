@@ -13,6 +13,8 @@ object DesktopPlayer {
     val queue = mutableStateOf<List<MusicItem>>(emptyList())
     val index = mutableStateOf(-1)
     val playing = mutableStateOf(false)
+    val shuffle = mutableStateOf(false)
+    val repeat = mutableStateOf(false)
     val positionMs = mutableStateOf(0L)
     val durationMs = mutableStateOf(0L)
     val error = mutableStateOf<String?>(null)
@@ -87,13 +89,17 @@ object DesktopPlayer {
     }
 
     fun nextTrack() {
-        val next = index.value + 1
-        if (next in queue.value.indices) {
-            index.value = next
-            onRequestTrack?.invoke(queue.value[next])
-        } else {
-            playing.value = false
+        val items = queue.value
+        if (items.isEmpty()) { playing.value = false; return }
+        val next = when {
+            repeat.value -> index.value.coerceAtLeast(0)
+            shuffle.value && items.size > 1 -> (items.indices.filter { it != index.value }).random()
+            else -> index.value + 1
         }
+        if (next in items.indices) {
+            index.value = next
+            onRequestTrack?.invoke(items[next])
+        } else playing.value = false
     }
 
     fun previousTrack() {
