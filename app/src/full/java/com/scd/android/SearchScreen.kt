@@ -37,6 +37,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -92,6 +94,28 @@ fun SearchScreenGlass() {
     val time = rememberAmbientTime(breathing)
     val saved = Downloads.downloaded
     val tiles = if (offline) remember(saved) { Downloads.tracks() } else Tiles.items
+    var filtersOpen by remember { mutableStateOf(false) }
+    var durationFilter by remember { mutableStateOf("any") }
+    var sortFilter by remember { mutableStateOf("relevance") }
+    var genreFilter by remember { mutableStateOf("") }
+    val filteredSearchTracks = remember(Search.tracks, durationFilter, sortFilter, genreFilter) {
+        Search.tracks.filter { track ->
+            val duration = track.displayDuration
+            val durationMatches = when (durationFilter) {
+                "short" -> duration in 1L..180_000L
+                "medium" -> duration in 180_001L..600_000L
+                "long" -> duration > 600_000L
+                else -> true
+            }
+            durationMatches && (genreFilter.isBlank() || track.genre?.contains(genreFilter.trim(), ignoreCase = true) == true)
+        }.let { rows ->
+            when (sortFilter) {
+                "popular" -> rows.sortedByDescending { it.playback_count ?: 0L }
+                "newest" -> rows.sortedByDescending { it.created_at.orEmpty() }
+                else -> rows
+            }
+        }
+    }
 
     BackHandler(enabled = q.isNotEmpty() || Search.searched) { Search.clear() }
     LaunchedEffect(offline) {
@@ -106,8 +130,28 @@ fun SearchScreenGlass() {
                 Search.search(0)
             })
         }
+        if (showResults && Search.cat == SearchCat.Tracks) {
+            item(key = "search:filters", contentType = "filters") {
+                SearchFilterPanel(
+                    open = filtersOpen,
+                    onOpen = { filtersOpen = it },
+                    duration = durationFilter,
+                    onDuration = { durationFilter = it },
+                    sort = sortFilter,
+                    onSort = { sortFilter = it },
+                    genre = genreFilter,
+                    onGenre = { genreFilter = it },
+                    onClear = {
+                        durationFilter = "any"
+                        sortFilter = "relevance"
+                        genreFilter = ""
+                    },
+                )
+            }
+        }
         when {
             showResults -> results(
+                trackOverride = if (Search.cat == SearchCat.Tracks) filteredSearchTracks else null,
                 onPlay = { list, t -> Playback.play(controller, list, t) },
                 onArtist = { nav.push(Screen.ArtistS(it)) },
                 onPlaylist = { nav.push(Screen.PlaylistS(it)) },
@@ -126,6 +170,55 @@ fun SearchScreenGlass() {
                     Playback.play(controller, tiles, t, autoContinue = !offline)
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun SearchFilterPanel(
+    open: Boolean,
+    onOpen: (Boolean) -> Unit,
+    duration: String,
+    onDuration: (String) -> Unit,
+    sort: String,
+    onSort: (String) -> Unit,
+    genre: String,
+    onGenre: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    val p = LocalGlass.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlassChip("Filters", active = open, icon = R.drawable.ic_sort, onClick = { onOpen(!open) })
+            Spacer(Modifier.width(8.dp))
+            if (duration != "any" || sort != "relevance" || genre.isNotBlank()) {
+                GlassChip("Clear filters", onClick = onClear)
+            }
+        }
+        if (open) {
+            Spacer(Modifier.height(8.dp))
+            Text("Duration", style = GlassType.small, color = p.text2)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("any" to "Any", "short" to "Under 3 min", "medium" to "3–10 min", "long" to "Over 10 min").forEach { (value, label) ->
+                    GlassChip(label, active = duration == value, onClick = { onDuration(value) })
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("Sort by", style = GlassType.small, color = p.text2)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("relevance" to "Relevance", "popular" to "Most played", "newest" to "Newest").forEach { (value, label) ->
+                    GlassChip(label, active = sort == value, onClick = { onSort(value) })
+                }
+            }
+            OutlinedTextField(
+                value = genre,
+                onValueChange = onGenre,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                singleLine = true,
+                label = { Text("Genre") },
+                placeholder = { Text("Filter by genre") },
+            )
         }
     }
 }
@@ -286,6 +379,7 @@ private fun GenreTicker() {
 }
 
 private fun LazyListScope.results(
+    trackOverride: List<Track>? = null,
     onPlay: (List<Track>, Track) -> Unit,
     onArtist: (String) -> Unit,
     onPlaylist: (Playlist) -> Unit,
@@ -300,15 +394,15 @@ private fun LazyListScope.results(
             trackItems(list, onPlay = { onPlay(list, it) })
         }
         SearchCat.Tracks -> {
-            val list = Search.tracks
+            val list = trackOverride ?: Search.tracks
             trackItems(list, onPlay = { onPlay(list, it) })
-            if (Search.tracksMore && list.isNotEmpty()) {
+            if (Search.tracksMore && Search.tracks.isNotEmpty()) {
                 item(key = "more:tracks") {
                     LaunchedEffect(list.size) { if (!Search.loading) Search.search(Search.trackPage + 1) }
                     Spinner()
                 }
             }
-            if (list.isEmpty()) statusItem(error)
+            if (list.isEmpty() && !Search.tracksMore) statusItem(error)
         }
         SearchCat.Artists -> {
             val list = Search.artists
