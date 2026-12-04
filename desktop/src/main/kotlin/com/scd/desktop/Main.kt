@@ -103,11 +103,10 @@ private fun DesktopShell() {
                     val sharing=if(newPlaylistPrivate) "private" else "public"
                     showCreatePlaylist=false
                     runTask("Creating playlist…") {
-                        SoundCloudGateway.createPlaylist(title,sharing)?.let { created ->
-                            playlists=playlists+created
-                            openedPlaylist=created
-                            playlistTracks=emptyList()
-                        } ?: error("Playlist created but no playlist URN was returned.")
+                        val created=SoundCloudGateway.createPlaylist(title,sharing)
+                        playlists=if(created!=null) playlists+created else SoundCloudGateway.myPlaylists()
+                        openedPlaylist=created
+                        playlistTracks=emptyList()
                         newPlaylistTitle=""
                     }
                 }) { Text("Create") }
