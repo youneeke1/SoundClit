@@ -311,7 +311,7 @@ fun SettingsScreen(
                     visualExtras()
                     Text(stringResource(R.string.theme), modifier = Modifier.settingsAnchor(stringResource(R.string.theme)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     SettingsScheme(listOf("system" to stringResource(R.string.theme_system), "dark" to stringResource(R.string.theme_dark),
-                        "light" to stringResource(R.string.theme_light)), Prefs.theme, Prefs::setThemeMode)
+                        "light" to stringResource(R.string.theme_light), "burgundy" to stringResource(R.string.theme_burgundy)), Prefs.theme, Prefs::setThemeMode)
                     Spacer(Modifier.height(12.dp))
                     AccentPresets()
                     Spacer(Modifier.height(12.dp))
