@@ -48,6 +48,8 @@ private fun DesktopShell() {
     var loginRequest by remember { mutableStateOf<String?>(null) }
     var items by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
     var playlists by remember { mutableStateOf<List<OwnedPlaylist>>(emptyList()) }
+    var openedPlaylist by remember { mutableStateOf<OwnedPlaylist?>(null) }
+    var playlistTracks by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
     var likedTracks by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var selectedTrack by remember { mutableStateOf<MusicItem?>(null) }
@@ -198,11 +200,26 @@ private fun DesktopShell() {
                                         TrackRow(track, selectedTrack==track, onClick={ playTrack(track, likedTracks) })
                                     }
                                 }
+                            } else if(openedPlaylist != null) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    IconButton(onClick={ openedPlaylist=null; playlistTracks=emptyList() }) { Icon(Icons.Default.ArrowBack,null) }
+                                    Text(openedPlaylist!!.title,fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+                                }
+                                LazyColumn(Modifier.fillMaxSize()) {
+                                    items(playlistTracks,key={it.urn}) { track ->
+                                        TrackRow(track,selectedTrack==track,onClick={playTrack(track,playlistTracks)})
+                                    }
+                                }
                             } else {
                                 LazyColumn(Modifier.fillMaxSize()) { items(playlists,key={it.urn}) { p ->
-                                    Column(Modifier.fillMaxWidth().padding(vertical=12.dp)) {
+                                    Column(Modifier.fillMaxWidth().clickable {
+                                        runTask("Loading playlist tracks…") {
+                                            playlistTracks=SoundCloudGateway.playlistTracks(p.urn)
+                                            openedPlaylist=p
+                                        }
+                                    }.padding(vertical=12.dp)) {
                                         Text(p.title,fontWeight=FontWeight.SemiBold)
-                                        Text("${p.trackCount} tracks  ·  ${p.sharing}  ·  ${p.urn}",color=Muted,fontSize=12.sp)
+                                        Text("${p.trackCount} tracks  ·  ${p.sharing}",color=Muted,fontSize=12.sp)
                                     }
                                     HorizontalDivider(color=Color.White.copy(alpha=.06f))
                                 } }
