@@ -22,6 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 @Composable
 fun AudioVisualizerScreen() {
@@ -42,6 +48,13 @@ fun AudioVisualizerScreen() {
     BackHandler { nav.pop() }
 
     val samples = rememberWaveSamples(NowPlaying.urn, NowPlaying.waveformUrl, 72)
+    var liveLevels by remember { mutableStateOf(List(64) { 0f }) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            if (NowPlaying.isPlaying) liveLevels = AudioSpectrum.snapshot().toList()
+            delay(33)
+        }
+    }
     val transition = rememberInfiniteTransition(label = "audio-visualizer")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -92,15 +105,18 @@ fun AudioVisualizerScreen() {
                 )
                 Spacer(Modifier.height(34.dp))
                 Canvas(Modifier.fillMaxWidth().height(260.dp)) {
-                    if (samples.isNotEmpty()) {
-                        val slot = size.width / samples.size
+                    val liveAvailable = liveLevels.any { it > 0.001f }
+                    val visualData = if (liveAvailable) liveLevels else samples
+                    if (visualData.isNotEmpty()) {
+                        val slot = size.width / visualData.size
                         val barWidth = (slot * 0.56f).coerceAtLeast(2f)
                         val centerY = size.height * 0.5f
-                        samples.forEachIndexed { index, sample ->
-                            val movement = if (NowPlaying.isPlaying) {
+                        visualData.forEachIndexed { index, sample ->
+                            val movement = if (NowPlaying.isPlaying && !liveAvailable) {
                                 0.25f + 0.75f * abs(sin(phase + index * 0.34f))
-                            } else 0.18f
-                            val level = (sample.coerceIn(0.04f, 1f) * 0.68f + movement * 0.32f)
+                            } else 0f
+                            val level = if (liveAvailable) sample.coerceIn(0.015f, 1f) else
+                                (sample.coerceIn(0.04f, 1f) * 0.68f + movement * 0.32f)
                             val barHeight = (level * size.height * 0.43f).coerceAtLeast(3f)
                             val x = index * slot + (slot - barWidth) / 2f
                             drawRoundRect(
@@ -132,7 +148,7 @@ fun AudioVisualizerScreen() {
                     )
                 } else {
                     Text(
-                        if (NowPlaying.isPlaying) "PLAYING" else "PAUSED",
+                        if (liveAvailable) "LIVE AUDIO" else if (NowPlaying.isPlaying) "TRACK WAVEFORM" else "PAUSED",
                         style = GlassType.eyebrow,
                         color = p.accent,
                     )
