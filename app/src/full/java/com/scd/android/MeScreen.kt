@@ -309,67 +309,63 @@ private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPla
     val playlists = LocalPlaylists.visible.size + Library.likedPlaylists.distinctBy { it.urn }.size
     var auraOpen by remember { mutableStateOf(false) }
     if (auraOpen) AuraPickerDialog(onDismiss = { auraOpen = false })
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(84.dp).then(if (!guest && !Prefs.offline) Modifier.pressable { auraOpen = true } else Modifier),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (Prefs.star || customAura) AuraRing(spinning = NowPlaying.isPlaying || customAura, colors = if (customAura) aura else listOf(p.accent) + aura, corner = 26.dp, modifier = Modifier.size(84.dp))
-                    Box(
-                        Modifier
-                            .size(76.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(Brush.linearGradient(listOf(p.accent, aura.last()))),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val avatar = Prefs.avatarUrl
-                        if (avatar != null && !guest) {
-                            AsyncImage(
-                                model = Api.artworkUrl(avatar, "t300x300"),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.matchParentSize(),
-                            )
-                        } else {
-                            Icon(painterResource(R.drawable.ic_user), null, tint = Color.White, modifier = Modifier.size(34.dp))
-                        }
-                    }
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (Prefs.star && !guest) StarBadge()
-                        if (guest) GlassChip(stringResource(R.string.me_guest), icon = R.drawable.ic_no_wifi)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    GradientText(
-                        if (guest) stringResource(R.string.downloads) else Prefs.username ?: "SoundClit",
-                        GlassType.title,
-                        listOf(p.text, p.text, aura.getOrElse(1) { p.accentHover }),
-                        modifier = if (guest) Modifier else Modifier.copyProfileLink(),
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    StatLine(
-                        listOfNotNull(
-                            if (!guest) formatCount(Likes.urns.size) to stringResource(R.string.me_stat_likes) else null,
-                            if (!guest) formatCount(playlists) to stringResource(R.string.me_stat_playlists) else null,
-                            formatCount(Downloads.downloaded.size) to stringResource(R.string.me_stat_offline),
-                        ),
-                    )
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(p.fillTop, p.fillLow, p.fillMid)))
+            .border(1.dp, p.borderHi, RoundedCornerShape(28.dp))
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(88.dp).then(if (!guest && !Prefs.offline) Modifier.pressable { auraOpen = true } else Modifier), contentAlignment = Alignment.Center) {
+                if (Prefs.star || customAura) AuraRing(spinning = NowPlaying.isPlaying || customAura, colors = if (customAura) aura else listOf(p.accent) + aura, corner = 28.dp, modifier = Modifier.size(88.dp))
+                Box(Modifier.size(76.dp).clip(RoundedCornerShape(23.dp)).background(Brush.linearGradient(listOf(p.accent, aura.last()))), contentAlignment = Alignment.Center) {
+                    val avatar = Prefs.avatarUrl
+                    if (avatar != null && !guest) {
+                        AsyncImage(model = Api.artworkUrl(avatar, "t300x300"), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                    } else Icon(painterResource(R.drawable.ic_user), null, tint = Color.White, modifier = Modifier.size(34.dp))
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                WhiteButton(stringResource(R.string.play_your_sound), R.drawable.ic_play, Modifier.weight(1f), onClick = onPlay)
-                Spacer(Modifier.width(10.dp))
-                if (!guest && !Prefs.offline) {
-                    IconOrb(R.drawable.ic_stats, stringResource(R.string.stats_title), size = 48.dp) { nav.push(Screen.StatsS) }
-                    Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (Prefs.star && !guest) StarBadge()
+                    if (guest) GlassChip(stringResource(R.string.me_guest), icon = R.drawable.ic_no_wifi)
                 }
-                IconOrb(R.drawable.ic_settings, stringResource(R.string.settings), size = 48.dp, onClick = onMenu)
+                Spacer(Modifier.height(6.dp))
+                GradientText(
+                    if (guest) stringResource(R.string.downloads) else Prefs.username ?: "SoundClit",
+                    GlassType.title.copy(fontSize = 24.sp),
+                    listOf(p.text, p.text, aura.getOrElse(1) { p.accentHover }),
+                    modifier = if (guest) Modifier else Modifier.copyProfileLink(),
+                    maxLines = 2,
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(if (guest) stringResource(R.string.me_guest) else "YOUR MUSIC SPACE", style = GlassType.eyebrow.copy(fontSize = 9.sp, letterSpacing = 1.1.sp), color = p.text3)
+            }
+            IconOrb(R.drawable.ic_settings, stringResource(R.string.settings), size = 42.dp, onClick = onMenu)
+        }
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOfNotNull(
+                if (!guest) formatCount(Likes.urns.size) to stringResource(R.string.me_stat_likes) else null,
+                if (!guest) formatCount(playlists) to stringResource(R.string.me_stat_playlists) else null,
+                formatCount(Downloads.downloaded.size) to stringResource(R.string.me_stat_offline),
+            ).forEach { (value, label) ->
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(p.fillMid.copy(alpha = 0.72f)).padding(horizontal = 10.dp, vertical = 11.dp),
+                ) {
+                    Text(value, style = GlassType.section.copy(fontSize = 20.sp), color = p.text, maxLines = 1)
+                    Text(label, style = GlassType.small.copy(fontSize = 10.sp), color = p.text2, maxLines = 1)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            WhiteButton(stringResource(R.string.play_your_sound), R.drawable.ic_play, Modifier.weight(1f), onClick = onPlay)
+            if (!guest && !Prefs.offline) {
+                Spacer(Modifier.width(8.dp))
+                IconOrb(R.drawable.ic_stats, stringResource(R.string.stats_title), size = 46.dp) { nav.push(Screen.StatsS) }
             }
         }
     }

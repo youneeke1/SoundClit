@@ -134,29 +134,30 @@ fun SearchScreenGlass() {
 private fun SearchHead(onSubmit: () -> Unit) {
     val p = LocalGlass.current
     Column(
-        Modifier
-            .fillMaxWidth()
+        Modifier.fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top = 10.dp, bottom = 8.dp),
+            .padding(top = 14.dp, bottom = 12.dp),
     ) {
         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(p.accent))
-            Spacer(Modifier.width(8.dp))
-            Eyebrow(stringResource(R.string.search_lens), color = p.text3)
+            Column(Modifier.weight(1f)) {
+                Eyebrow("SOUNDCLIT / EXPLORE", color = p.accent)
+                Spacer(Modifier.height(5.dp))
+                GradientText(
+                    "Find your next repeat",
+                    GlassType.title.copy(fontSize = 30.sp, letterSpacing = (-0.8).sp),
+                    listOf(p.text, p.text, p.accentHover),
+                    maxLines = 2,
+                )
+            }
+            Box(Modifier.size(42.dp).clip(CircleShape).background(p.fillMid).border(1.dp, p.border, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_search), null, tint = p.accent, modifier = Modifier.size(19.dp))
+            }
         }
-        Spacer(Modifier.height(8.dp))
-        GradientText(
-            stringResource(R.string.search_title),
-            GlassType.title.copy(fontSize = 30.sp),
-            listOf(p.text, p.text, p.accentHover),
-            Modifier.padding(horizontal = 20.dp),
-            maxLines = 2,
-        )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
         SearchField(onSubmit)
         Spacer(Modifier.height(12.dp))
         if (Search.searched) CategoryPills() else GenreTicker()
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
     }
 }
 

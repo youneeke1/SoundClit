@@ -273,7 +273,7 @@ fun FullMain(controller: MediaController?, offlineGuest: Boolean, onSignOut: () 
     val top = nav.top
     val immersive = top == Screen.WaveS || top == Screen.SettingsS
     val settingsBackdrop = if (top == Screen.SettingsS && LocalFx.current.blur) remember { HazeState() } else null
-    val dockPad = if (immersive) 0.dp else if (NowPlaying.urn != null) 204.dp else 124.dp
+    val dockPad = if (immersive) 0.dp else if (NowPlaying.urn != null) 224.dp else 140.dp
     androidx.compose.runtime.CompositionLocalProvider(LocalNav provides nav, LocalDockPadding provides dockPad,
         LocalSettingsBackdrop provides settingsBackdrop) {
         val screens = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
@@ -404,9 +404,9 @@ fun ScreenTop(title: String?, onBack: (() -> Unit)?, trailing: @Composable () ->
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(horizontal = 14.dp, vertical = 8.dp)
-            .height(48.dp)
-            .glass(RoundedCornerShape(18.dp), p, shadow = 0.dp)
-            .padding(horizontal = 8.dp),
+            .height(54.dp)
+            .glass(RoundedCornerShape(20.dp), p, shadow = 4.dp)
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {

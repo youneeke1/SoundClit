@@ -72,64 +72,64 @@ fun GlassTrackRow(
     var menu by remember { mutableStateOf(false) }
     if (menu) TrackActionsSheet(track, onDismiss = { menu = false }, onRemove = onRemove, onPlay = onClick)
     val locked = !Playback.playable(track) || dimmed
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .then(
-                if (current) Modifier
-                    .background(Brush.horizontalGradient(listOf(p.accent.copy(alpha = 0.18f), Color.Transparent)))
-                    .border(1.dp, p.accent.copy(alpha = 0.38f), shape)
-                else Modifier
-            )
+            .background(if (current) p.accent.copy(alpha = if (p.dark) 0.13f else 0.09f) else p.fillLow.copy(alpha = 0.42f))
+            .border(if (current) 1.dp else 0.6.dp, if (current) p.accent.copy(alpha = 0.48f) else p.border.copy(alpha = 0.55f), shape)
             .combinedClickable(onClick = { if (!locked) onClick() }, onLongClick = { menu = true })
-            .padding(horizontal = 8.dp, vertical = 5.dp)
-            .graphicsLayer { alpha = if (locked) 0.42f else 1f },
+            .padding(start = 8.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
+            .graphicsLayer { alpha = if (locked) 0.48f else 1f },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(42.dp)) {
-            Artwork(track.artModel("t120x120"), Modifier.size(42.dp), corner = 10.dp)
+        Box(Modifier.size(50.dp).clip(RoundedCornerShape(13.dp))) {
+            Artwork(track.artModel("t120x120"), Modifier.fillMaxSize(), corner = 13.dp)
             if (current) {
-                Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(alpha = 0.42f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    EqBars(NowPlaying.isPlaying, Color.White, Modifier.width(18.dp).height(16.dp))
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)), contentAlignment = Alignment.Center) {
+                    EqBars(NowPlaying.isPlaying, Color.White, Modifier.width(20.dp).height(17.dp))
                 }
             }
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(
-                track.displayTitle,
-                style = GlassType.rowTitle.copy(fontSize = 13.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold),
-                color = p.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (Downloads.isDownloaded(track.urn)) {
-                    Icon(painterResource(R.drawable.ic_check), null, tint = p.accent, modifier = Modifier.size(12.dp))
-                    Spacer(Modifier.width(4.dp))
+                Text(
+                    track.displayTitle,
+                    style = GlassType.rowTitle.copy(fontSize = 14.sp, fontWeight = if (current) FontWeight.ExtraBold else FontWeight.SemiBold),
+                    color = if (current) p.accentHover else p.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (current) {
+                    Spacer(Modifier.width(6.dp))
+                    Box(Modifier.clip(CircleShape).background(p.accent.copy(alpha = 0.16f)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                        Text("NOW", style = GlassType.eyebrow.copy(fontSize = 8.sp, letterSpacing = 0.8.sp), color = p.accent)
+                    }
                 }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 TrackArtistNames(track, style = GlassType.small.copy(fontSize = 11.sp), color = p.text2, enabled = false)
+                if (Downloads.isDownloaded(track.urn)) {
+                    Spacer(Modifier.width(6.dp))
+                    Icon(painterResource(R.drawable.ic_check), null, tint = p.accent, modifier = Modifier.size(12.dp))
+                }
+            }
+            if (note != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(note, style = GlassType.mono.copy(fontSize = 9.sp), color = p.text3, maxLines = 1)
             }
         }
         Spacer(Modifier.width(8.dp))
-        if (note == null) {
-            Text(formatDuration(track.displayDuration), style = GlassType.mono.copy(fontSize = 10.sp), color = p.text3)
-        } else {
-            Column(horizontalAlignment = Alignment.End) {
-                Text(formatDuration(track.displayDuration), style = GlassType.mono.copy(fontSize = 10.sp), color = p.text3)
-                Text(note, style = GlassType.mono.copy(fontSize = 9.sp), color = p.text2, maxLines = 1)
-            }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
+            Text(formatDuration(track.displayDuration), style = GlassType.mono.copy(fontSize = 10.sp, fontWeight = FontWeight.Medium), color = p.text3)
+            Spacer(Modifier.height(3.dp))
+            if (trailing != null) trailing()
+            else if (!track.external) TrackLikeButton(track, Modifier.size(30.dp), p.accent, p.text3, 15.dp)
         }
-        Spacer(Modifier.width(4.dp))
-        if (trailing != null) trailing()
-        else if (!track.external) TrackLikeButton(track, Modifier.size(30.dp), p.accent, p.text3, 15.dp)
     }
 }
 
