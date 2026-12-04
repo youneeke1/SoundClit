@@ -62,6 +62,47 @@ object SoundCloudGateway {
         throw IllegalStateException("All SoundClit API nodes failed: ${lastFailure?.message ?: "network unavailable"}", lastFailure)
     }
 
+    private suspend fun mutate(method: String, path: String, payload: String): JsonElement = withContext(Dispatchers.IO) {
+        check(hasSession()) { "Connect your SoundCloud account first." }
+        var lastFailure: Exception? = null
+        for (host in API_HOSTS) {
+            try {
+                val builder = HttpRequest.newBuilder(URI.create(host + path))
+                    .timeout(Duration.ofSeconds(45))
+                    .header("Accept", "application/json")
+                    .header("Content-Type", "application/json")
+                    .header("User-Agent", "SoundClit-Desktop/0.2")
+                    .header("x-session-id", sessionId!!)
+                    .method(method, HttpRequest.BodyPublishers.ofString(payload))
+                val response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
+                if (response.statusCode() in 200..299) {
+                    return@withContext response.body().takeIf { it.isNotBlank() }?.let(Json::parseToJsonElement) ?: JsonNull
+                }
+                val failure = IllegalStateException("SoundClit API HTTP ${response.statusCode()}: ${response.body().take(180)}")
+                if (response.statusCode() in 400..499) throw failure
+                lastFailure = failure
+            } catch (e: Exception) {
+                if (e is IllegalStateException && e.message?.startsWith("SoundClit API HTTP 4") == true) throw e
+                lastFailure = e
+            }
+        }
+        throw IllegalStateException("All SoundClit API nodes failed: ${lastFailure?.message ?: "network unavailable"}", lastFailure)
+    }
+
+    suspend fun createPlaylist(title: String, sharing: String): OwnedPlaylist? {
+        val payload = buildJsonObject {
+            put("playlist", buildJsonObject { put("title", title); put("sharing", sharing) })
+        }.toString()
+        val result = mutate("POST", "/playlists", payload)
+        val obj = result as? JsonObject ?: return null
+        val urn = obj["urn"]?.jsonPrimitive?.contentOrNull ?: return null
+        return OwnedPlaylist(urn, title, 0, sharing)
+    }
+
+    suspend fun setPlaylistSharing(urn: String, sharing: String) {
+        mutate("PUT", "/playlists/${enc(urn)}/sharing", buildJsonObject { put("sharing", sharing) }.toString())
+    }
+
     suspend fun beginLogin(): Pair<String, String> {
         val json = request("/auth/login", true).jsonObject
         val url = json["url"]?.jsonPrimitive?.content ?: error("Login URL missing")
