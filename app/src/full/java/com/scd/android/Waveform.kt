@@ -1,7 +1,6 @@
 package com.scd.android
 
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,7 +62,6 @@ fun Waveform(
     glow: Boolean = true,
     onSeek: ((Float) -> Unit)? = null,
     durationMs: Long = 0L,
-    positionMs: () -> Long = { 0L },
 ) {
     val p = LocalGlass.current
     val muted = p.text.copy(alpha = 0.26f)
@@ -135,7 +133,7 @@ fun Waveform(
                 text = "${formatWaveTime(previewMs)} / ${formatWaveTime(durationMs)}",
                 modifier = Modifier.align(Alignment.TopCenter),
                 color = p.text,
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
             )
         }
