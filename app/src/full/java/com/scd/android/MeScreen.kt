@@ -76,9 +76,19 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
     var reorderLikes by remember { mutableStateOf<List<Track>?>(null) }
     var artistFilterOpen by remember { mutableStateOf(false) }
     var artistQuery by remember(tab) { mutableStateOf("") }
+    var historyPeriod by rememberSaveable { mutableStateOf("month") }
+    var historyStats by remember(historyPeriod) { mutableStateOf<ListeningStats?>(null) }
+    var historyStatsFailed by remember(historyPeriod) { mutableStateOf(false) }
 
     LaunchedEffect(guest, offline) { if (!guest) Library.refreshProfile(offline) }
     LaunchedEffect(guest) { if (!guest && Library.soundprint.isEmpty()) Library.loadSoundprint() }
+    LaunchedEffect(tab, historyPeriod, offline, guest) {
+        if (tab != MeTab.History || offline || guest) return@LaunchedEffect
+        historyStatsFailed = false
+        runCatching { Api.listeningStats(historyPeriod) }
+            .onSuccess { historyStats = it }
+            .onFailure { historyStatsFailed = true }
+    }
     var playlistsPending by remember { mutableStateOf(false) }
     LaunchedEffect(tab, guest, offline) {
         if (tab == MeTab.Playlists && !guest) {
@@ -161,6 +171,28 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
                 selected = tab.ordinal,
                 onSelect = { tab = MeTab.entries[it] },
             )
+        }
+        if (tab == MeTab.History && !offline && !guest) {
+            item(key = "history:stats") {
+                HistoryStatsPanel(historyStats, historyStatsFailed, historyPeriod) { historyPeriod = it }
+            }
+            val topTracks = historyStats?.topTracks.orEmpty().map { it.asTrack() }
+            if (topTracks.isNotEmpty()) {
+                item(key = "history:top-tracks-title") { MeSection(R.string.stats_top_tracks) }
+                trackItems(topTracks, onPlay = { t -> Playback.play(controller, topTracks, t) })
+            }
+            val topArtists = historyStats?.topArtists.orEmpty()
+            if (topArtists.isNotEmpty()) {
+                item(key = "history:top-artists-title") { MeSection(R.string.stats_top_artists) }
+                items(topArtists.size, key = { "history:top-artist:$it" }) { i ->
+                    val artist = topArtists[i]
+                    ArtistRowGlass(
+                        "${i + 1}. ${artist.artistName}",
+                        artist.artworkUrl,
+                        stringResource(R.string.stats_plays_n, artist.plays.toInt()) + " · " + listenTime(artist.listenedMs),
+                    ) { artist.artistUrn?.let { nav.push(Screen.ArtistS(it)) } }
+                }
+            }
         }
         if (tab == MeTab.Playlists && playlistsPending) {
             item(key = "playlists:waiting") {
@@ -325,6 +357,57 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
     }
 }
 
+
+@Composable
+private fun HistoryStatsPanel(
+    stats: ListeningStats?,
+    failed: Boolean,
+    period: String,
+    onPeriod: (String) -> Unit,
+) {
+    val p = LocalGlass.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
+        SegmentDock(
+            labels = STATS_PERIODS.map { statsPeriodLabel(it) },
+            selected = STATS_PERIODS.indexOf(period),
+            onSelect = { onPeriod(STATS_PERIODS[it]) },
+        )
+        Spacer(Modifier.height(10.dp))
+        if (stats == null) {
+            if (failed) EmptyState(R.drawable.ic_stats, stringResource(R.string.stats_failed))
+            else SkeletonRows(3)
+            return@Column
+        }
+        HeroPanel {
+            Column {
+                Eyebrow(statsPeriodLabel(period), color = p.text3)
+                Spacer(Modifier.height(6.dp))
+                GradientText(listenTime(stats.totals.listenedMs), GlassType.hero, listOf(p.text, p.accent), maxLines = 1)
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.stats_time), style = GlassType.small, color = p.text2)
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GlassStat(stats.totals.plays.toString(), stringResource(R.string.stats_plays), statsDelta(stats.totals.plays, stats.previous?.plays), Modifier.weight(1f))
+                    GlassStat(stats.totals.tracks.toString(), stringResource(R.string.stats_tracks), statsDelta(stats.totals.tracks, stats.previous?.tracks), Modifier.weight(1f))
+                    GlassStat(stats.totals.artists.toString(), stringResource(R.string.stats_artists), statsDelta(stats.totals.artists, stats.previous?.artists), Modifier.weight(1f))
+                }
+                if (stats.timeline.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    Eyebrow(timelineLabel(stats.unit), color = p.text3)
+                    Spacer(Modifier.height(8.dp))
+                    TimelineChart(stats.filledTimeline(), p.accent, p.fillTop)
+                }
+                if (stats.rhythm.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    Eyebrow(stringResource(R.string.stats_rhythm), color = p.text3)
+                    Spacer(Modifier.height(8.dp))
+                    RhythmHeatmap(stats.rhythm, p.accent, p.fillTop, p.text3)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPlay: () -> Unit, onMenu: () -> Unit) {
     val p = LocalGlass.current
@@ -390,10 +473,6 @@ private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPla
                 Spacer(Modifier.width(10.dp))
                 IconOrb(R.drawable.ic_download, "Storage manager", size = 48.dp) { nav.push(Screen.StorageS) }
                 Spacer(Modifier.width(8.dp))
-                if (!guest && !Prefs.offline) {
-                    IconOrb(R.drawable.ic_stats, stringResource(R.string.stats_title), size = 48.dp) { nav.push(Screen.StatsS) }
-                    Spacer(Modifier.width(8.dp))
-                }
                 IconOrb(R.drawable.ic_settings, stringResource(R.string.settings), size = 48.dp, onClick = onMenu)
             }
         }
