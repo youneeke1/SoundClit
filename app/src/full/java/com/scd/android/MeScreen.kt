@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +74,8 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
     var showMenu by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var reorderLikes by remember { mutableStateOf<List<Track>?>(null) }
+    var artistFilterOpen by remember { mutableStateOf(false) }
+    var artistQuery by remember(tab) { mutableStateOf("") }
 
     LaunchedEffect(guest, offline) { if (!guest) Library.refreshProfile(offline) }
     LaunchedEffect(guest) { if (!guest && Library.soundprint.isEmpty()) Library.loadSoundprint() }
@@ -191,6 +195,7 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
                             sorting.loadMetadata(if (selectedTab == MeTab.Offline) offlineTracks else pager.items, mode)
                         }
                         if (list.isNotEmpty() || filter.open) LocalSearchOrb(filter)
+                        if (tab == MeTab.Likes) IconOrb(R.drawable.ic_user, "Filter likes by artist", size = 44.dp, iconSize = 18.dp) { artistFilterOpen = !artistFilterOpen }
                         if (tab == MeTab.History && !offline && list.isNotEmpty()) {
                             IconOrb(R.drawable.ic_trash, stringResource(R.string.history_clear), size = 44.dp, iconSize = 18.dp) { confirmClear = true }
                         }
@@ -200,7 +205,25 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
                     }
                 }
                 val source = list
-                val filtered = if (filter.active) filterTracks(source, filter.query) else list
+                if (artistFilterOpen && tab == MeTab.Likes) {
+                    item(key = "artist-filter", contentType = "search") {
+                        OutlinedTextField(
+                            value = artistQuery,
+                            onValueChange = { artistQuery = it },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                            singleLine = true,
+                            label = { Text("Artist") },
+                            placeholder = { Text("Show liked tracks by artist") },
+                            trailingIcon = {
+                                if (artistQuery.isNotBlank()) TextButton(onClick = { artistQuery = "" }) { Text("Clear") }
+                            },
+                        )
+                    }
+                }
+                val artistFiltered = if (tab == MeTab.Likes && artistQuery.isNotBlank()) {
+                    source.filter { it.user?.username?.contains(artistQuery.trim(), ignoreCase = true) == true }
+                } else source
+                val filtered = if (filter.active) filterTracks(artistFiltered, filter.query) else artistFiltered
                 val shown = arranged(filtered)
                 if (filter.open) {
                     item(key = "search:${tab.name}", contentType = "search") {
