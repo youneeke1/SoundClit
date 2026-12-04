@@ -102,6 +102,12 @@ object SoundCloudGateway {
         return ids.mapNotNull { byId[it] }.distinctBy { it.urn }
     }
 
+    suspend fun likedTracks(): List<MusicItem> {
+        check(hasSession()) { "Connect your SoundCloud account first." }
+        val root = request("/me/likes/tracks?limit=50&page=0&linked_partitioning=true", true).jsonObject
+        return root["collection"]?.jsonArray?.mapNotNull(::parseTrack) ?: emptyList()
+    }
+
     suspend fun myPlaylists(): List<OwnedPlaylist> {
         check(hasSession()) { "Connect your SoundCloud account first." }
         val out = LinkedHashMap<String, OwnedPlaylist>()
