@@ -135,6 +135,7 @@ object Likes {
                     }
                     superlikes = if (active) superlikes + track.urn else superlikes - track.urn
                     persist()
+                    Library.invalidateLikesSnapshot()
                 }
                 if (newlyLiked) {
                     WaveFeedback.positive(track.urn)
