@@ -1217,7 +1217,11 @@ data class PagedTracks(
     val next_href: String? = null,
 ) {
     val snapshotReady: Boolean get() = sync?.snapshotReady != false
-    val hasMorePages: Boolean get() = has_more || !next_href.isNullOrBlank()
+    // Some collection endpoints incorrectly report has_more=false on a full page.
+    // Treat a full server-sized page as a continuation; the next request will
+    // confirm the real end of the catalog.
+    val hasMorePages: Boolean get() = has_more || !next_href.isNullOrBlank() ||
+        (collection.isNotEmpty() && collection.size >= (page_size.takeIf { it > 0 } ?: 50))
     val complete: Boolean get() = !hasMorePages && (snapshotReady || (collection.isEmpty() && sync?.lastCompletedAt != null))
 }
 
