@@ -619,8 +619,21 @@ object Api {
 
     suspend fun likedTracks(page: Int = 0, limit: Int = 50, fresh: Boolean = false): PagedTracks {
         val session = sessionId
-        return getReadyJson("$API_BASE/me/likes/tracks?limit=$limit&page=$page", PagedTracks.serializer(), fresh).also {
-            if (limit == 50 && it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.has_more, session)
+        val path = "$API_BASE/me/likes/tracks?limit=$limit&page=$page&linked_partitioning=true"
+        return getReadyJson(path, PagedTracks.serializer(), fresh).also {
+            if (limit == 50 && it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.has_more || !it.next_href.isNullOrBlank(), session)
+        }
+    }
+
+    suspend fun likedTracksNext(nextHref: String, page: Int, fresh: Boolean = true): PagedTracks {
+        val path = pathOf(nextHref)
+        val route = path.substringBefore('?')
+        require(route == "/me/likes/tracks" || (route.startsWith("/users/") && route.endsWith("/likes/tracks"))) {
+            "Unexpected likes pagination URL"
+        }
+        val session = sessionId
+        return getReadyJson("$API_BASE$path", PagedTracks.serializer(), fresh).also {
+            if (it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.has_more || !it.next_href.isNullOrBlank(), session)
         }
     }
 
@@ -1201,9 +1214,11 @@ data class PagedTracks(
     val page_size: Int = 0,
     val has_more: Boolean = false,
     val sync: CollectionSync? = null,
+    val next_href: String? = null,
 ) {
     val snapshotReady: Boolean get() = sync?.snapshotReady != false
-    val complete: Boolean get() = !has_more && snapshotReady
+    val hasMorePages: Boolean get() = has_more || !next_href.isNullOrBlank()
+    val complete: Boolean get() = !hasMorePages && snapshotReady
 }
 
 @Serializable
