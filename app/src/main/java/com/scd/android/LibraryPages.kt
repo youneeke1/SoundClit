@@ -8,7 +8,7 @@ internal object LibraryPages {
     enum class ListKind { LIKES, HISTORY }
 
     @Serializable
-    data class Page(val tracks: List<Track>, val more: Boolean)
+    data class Page(val tracks: List<Track>, val more: Boolean, val nextHref: String? = null)
 
     var store: android.content.SharedPreferences? = null
     private val lock = Any()
@@ -19,9 +19,9 @@ internal object LibraryPages {
 
     private fun key(kind: ListKind, page: Int) = "library_${kind.name}_$page"
 
-    suspend fun save(kind: ListKind, page: Int, tracks: List<Track>, more: Boolean, session: String?) = withContext(kotlinx.coroutines.Dispatchers.IO) {
+    suspend fun save(kind: ListKind, page: Int, tracks: List<Track>, more: Boolean, session: String?, nextHref: String? = null) = withContext(kotlinx.coroutines.Dispatchers.IO) {
         if (session == null || session != Api.sessionId) return@withContext
-        val payload = json.encodeToString(Page.serializer(), Page(tracks, more))
+        val payload = json.encodeToString(Page.serializer(), Page(tracks, more, nextHref))
         synchronized(lock) {
             if (session == Api.sessionId) store?.edit()?.putString(key(kind, page), payload)?.apply()
         }
