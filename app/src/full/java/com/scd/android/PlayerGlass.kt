@@ -327,6 +327,8 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
                 },
                 height = 68.dp,
                 reflection = false,
+                durationMs = effectiveDuration(),
+                positionMs = { NowPlaying.position },
                 onSeek = if (Together.isGuest) null else { f -> seekFraction(f) },
             )
             TimeRow(apiDuration, immersive)
