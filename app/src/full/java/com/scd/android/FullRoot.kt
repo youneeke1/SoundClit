@@ -74,6 +74,7 @@ sealed interface Screen {
     data class CatalogS(val id: String) : Screen
     data class AlbumS(val id: String) : Screen
     data object StatsS : Screen
+    data object StorageS : Screen
 }
 
 class Nav {
@@ -310,6 +311,7 @@ fun FullMain(controller: MediaController?, offlineGuest: Boolean, onSignOut: () 
                             is Screen.CatalogS -> CatalogArtistDetail(target.id)
                             is Screen.AlbumS -> AlbumDetail(target.id)
                             Screen.StatsS -> StatsDetail()
+                            Screen.StorageS -> StorageManagerScreen()
                             else -> {}
                         }
                     }
@@ -485,5 +487,6 @@ private fun screenKey(target: Any): String = when (target) {
     is Screen.GenreS -> "ge:" + target.key
     is Screen.CatalogS -> "ca:" + target.id
     is Screen.AlbumS -> "al:" + target.id
+    Screen.StorageS -> "storage"
     else -> target.toString()
 }
