@@ -345,7 +345,7 @@ private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPla
                     }
                     Spacer(Modifier.height(4.dp))
                     GradientText(
-                        if (guest) stringResource(R.string.downloads) else Prefs.username ?: "SoundCloud",
+                        if (guest) stringResource(R.string.downloads) else Prefs.username ?: "SoundClit",
                         GlassType.title,
                         listOf(p.text, p.text, aura.getOrElse(1) { p.accentHover }),
                         modifier = if (guest) Modifier else Modifier.copyProfileLink(),
