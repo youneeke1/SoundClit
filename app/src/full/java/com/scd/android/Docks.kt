@@ -243,7 +243,7 @@ fun FloatingTabDock(
                     )
                     .pressable { onSelect(i) },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Alignment.CenterVertically,
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
             ) {
                 Icon(
                     painterResource(tab.icon),
