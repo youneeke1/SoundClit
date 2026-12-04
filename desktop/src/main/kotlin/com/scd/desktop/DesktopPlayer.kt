@@ -34,9 +34,9 @@ object DesktopPlayer {
         }.toList()
 
     private fun record(track: MusicItem) {
-        val updated = (listOf(track) + history.value.filterNot { it.urn == track.urn }).take(100)
+        val updated = (listOf(track) + history.value.filterNot { it.urn == track.urn }).take(30)
         history.value = updated
-        prefs.put("history", updated.joinToString("\\n") { item ->
+        prefs.put("history", updated.joinToString("\n") { item ->
             fun encode(value: String?) = Base64.getUrlEncoder().withoutPadding().encodeToString((value ?: "").toByteArray(Charsets.UTF_8))
             listOf(encode(item.urn), encode(item.title), encode(item.artist), item.durationMs.toString(), encode(item.artwork), encode(item.permalink)).joinToString("|")
         })
