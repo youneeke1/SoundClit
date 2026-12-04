@@ -33,7 +33,7 @@ object LikesAutoCache {
             while (known == null && page < 40) {
                 val res = runCatching { Api.likedTracks(page, 50) }.getOrNull() ?: break
                 pending += res.collection.filter { !Downloads.isDownloaded(it.urn) }
-                if (!res.has_more) break
+                if (!res.hasMorePages) break
                 page++
             }
             val candidates = pending.distinctBy { it.urn }
