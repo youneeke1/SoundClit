@@ -105,7 +105,7 @@ fun StorageManagerScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     pendingDelete = null
-                    scope.launch { Downloads.removeAll(rows.map { it.track.urn }) }
+                    scope.launch { Downloads.removeAll(rows.map { it.track.urn }, demote = true) }
                 }) { Text("Delete") }
             },
             dismissButton = {
