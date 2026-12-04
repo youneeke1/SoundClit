@@ -8,23 +8,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 object AccentPalette {
-    val DEFAULT = 0xFFFF5500.toInt()
+    val DEFAULT = 0xFF078FD0.toInt()
     val colors = listOf(
-        0xFFFF5500.toInt(),
-        0xFF0048FF.toInt(),
-        0xFF7C4DFF.toInt(),
-        0xFF1DB954.toInt(),
-        0xFFFF2D55.toInt(),
-        0xFFFFB300.toInt(),
+        0xFF078FD0.toInt(),
+        0xFF00BFA5.toInt(),
+        0xFF36B6E8.toInt(),
+        0xFF4CAF8A.toInt(),
+        0xFF5278D8.toInt(),
+        0xFF8BC8D8.toInt(),
     )
 }
 
 object BackgroundPalette {
     val solids = listOf(
-        0xFF14101F.toInt(),
-        0xFF0B1A2A.toInt(),
-        0xFF0F1F17.toInt(),
-        0xFF221012.toInt(),
+        0xFFB8E9FA.toInt(),
+        0xFFBDEFE6.toInt(),
+        0xFFD8F3D8.toInt(),
+        0xFFA9DDF4.toInt(),
     )
 }
 
@@ -278,7 +278,8 @@ object Prefs {
         streamDebug = sp.getBoolean("stream_debug", false)
         prefetchWifiOnly = sp.getBoolean("prefetch_wifi_only", false)
         streamTags = sp.getBoolean("stream_tags", false)
-        accent = sp.getInt("accent", AccentPalette.DEFAULT)
+        val savedAccent = sp.getInt("accent", AccentPalette.DEFAULT)
+        accent = if (savedAccent == 0xFFFF5500.toInt()) AccentPalette.DEFAULT else savedAccent
         accent2 = 0
         bgColor1 = sp.getInt("bg_color1", 0)
         bgColor2 = 0
