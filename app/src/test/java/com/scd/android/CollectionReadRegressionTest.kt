@@ -35,6 +35,18 @@ class CollectionReadRegressionTest {
         assertFalse(page.complete)
     }
 
+    @Test fun fullFiftyTrackPageContinuesEvenWhenServerSaysNoMore() {
+        val rows = List(50) { Track(urn = "soundcloud:tracks:$it") }
+        val page = PagedTracks(collection = rows, page_size = 50, has_more = false)
+        assertTrue(page.hasMorePages)
+    }
+
+    @Test fun shortFinalPageStopsPagination() {
+        val rows = List(17) { Track(urn = "soundcloud:tracks:$it") }
+        val page = PagedTracks(collection = rows, page_size = 50, has_more = false)
+        assertFalse(page.hasMorePages)
+    }
+
     @Test fun existingSnapshotsAndLegacyCollectionsRemainUsable() {
         for (sync in listOf("null", """{"status":"ready"}""", """{"status":"refreshing","lastCompletedAt":"2026-11-10T00:00:00Z"}""", """{"status":"pending","baselineGeneration":2}""", """{"status":"pending","baselineGeneration":0,"observedAt":"2026-11-10T00:00:00Z"}""")) {
             val body = """{"collection":[],"has_more":false,"sync":$sync}"""
