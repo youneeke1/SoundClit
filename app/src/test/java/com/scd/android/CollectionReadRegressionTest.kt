@@ -53,7 +53,7 @@ class CollectionReadRegressionTest {
         val added = Track(urn = "soundcloud:tracks:3")
         val updated = LibraryPages.updatedLikeRows(listOf(first, second), added, true)
         assertEquals(listOf(added.urn, first.urn, second.urn), updated.map { it.urn })
-        assertEquals(listOf(first.urn), LibraryPages.updatedLikeRows(updated, second, false).map { it.urn })
+        assertEquals(listOf(added.urn, first.urn), LibraryPages.updatedLikeRows(updated, second, false).map { it.urn })
     }
 
     @Test fun existingSnapshotsAndLegacyCollectionsRemainUsable() {
