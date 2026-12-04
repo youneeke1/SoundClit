@@ -327,6 +327,9 @@ private fun DesktopShell() {
                 )
                 Text(if(DesktopPlayer.error.value!=null) DesktopPlayer.error.value!! else if(duration>0) "${position/1000}s / ${duration/1000}s" else "SoundCloud playback", color=if(DesktopPlayer.error.value!=null) Color(0xFFFF9A8A) else Muted, fontSize=10.sp)
             }
+            Spacer(Modifier.width(10.dp))
+            Icon(Icons.Default.VolumeUp,null,tint=Muted,modifier=Modifier.size(17.dp))
+            Slider(value=DesktopPlayer.volume.value,onValueChange={DesktopPlayer.setVolume(it)},modifier=Modifier.width(105.dp))
         }
     }
 }
