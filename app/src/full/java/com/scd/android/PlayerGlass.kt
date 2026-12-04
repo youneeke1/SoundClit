@@ -343,6 +343,10 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
                 eqOn = Prefs.eqEnabled || SpeedPitch.active,
                 disliked = urn != null && Dislikes.isDisliked(urn),
                 onLyrics = { showLyrics = true },
+                onVisualizer = {
+                    onClose()
+                    nav.push(Screen.WaveS)
+                },
                 onRadio = {
                     val seed = currentTrack() ?: return@BottomDock
                     android.widget.Toast.makeText(context, context.getString(R.string.radio_starting), android.widget.Toast.LENGTH_SHORT).show()
@@ -387,6 +391,15 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
                 showSleep = true
             }
             if (t != null) {
+                if (!t.artwork_url.isNullOrBlank()) {
+                    SheetAction(R.drawable.ic_image, "Download cover") {
+                        showMenu = false
+                        scope.launch {
+                            val ok = runCatching { Downloads.saveTrackCover(t) }.getOrDefault(false)
+                            android.widget.Toast.makeText(context, if (ok) "Cover saved" else "Couldn't save cover", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
                 rememberTrackAlbum(t, resolve = false)?.let { album ->
                     SheetAction(R.drawable.ic_album, listOf(stringResource(R.string.kind_album), album.title).filter { it.isNotBlank() }.joinToString(" · ")) {
                         showMenu = false
@@ -459,7 +472,7 @@ private fun PlayerChips(urn: String?, track: Track?, offlineQuality: String?, on
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (genre != null) GlassChip(genre, dot = genreColor(genre.lowercase()))
-        if (Prefs.streamTags || Prefs.streamDebug) GlassChip(qualityText(urn, saved, offlineQuality), mono = true)
+        GlassChip(qualityText(urn, saved, offlineQuality), mono = true)
         if (YouTubeImport.isYouTube(urn)) GlassChip(stringResource(R.string.youtube_badge), dot = YouTubeNeon.core)
         when {
             saved -> GlassChip(stringResource(R.string.offline_chip), icon = R.drawable.ic_download)
@@ -577,6 +590,7 @@ private fun BottomDock(
     eqOn: Boolean,
     disliked: Boolean,
     onLyrics: () -> Unit,
+    onVisualizer: () -> Unit,
     onRadio: () -> Unit,
     onEq: () -> Unit,
     onDislike: () -> Unit,
@@ -591,6 +605,7 @@ private fun BottomDock(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DockAction(R.drawable.ic_lyrics, stringResource(R.string.dock_lyrics), enabled = lyrics, onClick = onLyrics)
+        DockAction(R.drawable.ic_wave, stringResource(R.string.tab_wave), onClick = onVisualizer)
         DockAction(R.drawable.ic_mix, stringResource(R.string.dock_radio), active = radioBusy || (NowPlaying.autoContinue && LocalRadio.trackRadioSeed != null), enabled = !radioBusy && !Together.isGuest, onClick = onRadio)
         DockAction(R.drawable.ic_equalizer, stringResource(R.string.equalizer), active = eqOn, onClick = onEq)
         DockAction(
