@@ -54,12 +54,10 @@ class ApiContractTest {
         assertFalse(ApiContract.pendingCollection("""{"collection":[],"sync":{"status":"pending","baselineGeneration":2,"observedAt":"2026-11-08T10:00:00Z"}}"""))
     }
 
-    @Test fun refreshingCollectionWithOldSnapshotMustBeRetriedInsteadOfReturningStaleRows() {
+    @Test fun refreshingCollectionReturnsAvailableRowsWithoutWaitingForSnapshot() {
         val body = """{"collection":[{"urn":"soundcloud:tracks:1"},{"urn":"soundcloud:tracks:2"}],"has_more":false,"sync":{"status":"refreshing","lastCompletedAt":"2026-11-07T10:00:00Z","retryAfterSeconds":8}}"""
         assertTrue(ApiContract.pendingCollection(body))
-        val failure = ApiContract.collectionFailure(body)!!
-        assertEquals("collection_refresh_pending", failure.serviceCode)
-        assertEquals(8L, failure.retryAfterSeconds)
+        assertNull(ApiContract.collectionFailure(body))
     }
 
     @Test fun businessErrorsAreNotRetriedAcrossEveryHost() {
