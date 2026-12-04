@@ -165,7 +165,7 @@ private fun Masthead() {
                     .size(46.dp)
                     .shadow(12.dp, CircleShape, clip = false, ambientColor = p.accent.copy(alpha = 0.3f))
                     .clip(CircleShape)
-                    .background(p.surface)
+                    .background(p.fillMid)
                     .border(1.dp, p.border, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
