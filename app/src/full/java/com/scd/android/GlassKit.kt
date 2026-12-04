@@ -105,6 +105,18 @@ fun Modifier.glass(
                 end = Offset(w * 0.92f, 0.5f),
                 strokeWidth = 1.dp.toPx(),
             )
+            drawLine(
+                brush = Brush.horizontalGradient(listOf(Color.Transparent, p.sheen.copy(alpha = 0.34f), Color.Transparent), startX = w * 0.18f, endX = w * 0.72f),
+                start = Offset(w * 0.18f, 3.dp.toPx()),
+                end = Offset(w * 0.72f, 3.dp.toPx()),
+                strokeWidth = 2.dp.toPx(),
+            )
+            drawLine(
+                brush = Brush.horizontalGradient(listOf(Color.Transparent, p.borderHi.copy(alpha = 0.42f), Color.Transparent)),
+                start = Offset(w * 0.12f, size.height - 1.dp.toPx()),
+                end = Offset(w * 0.88f, size.height - 1.dp.toPx()),
+                strokeWidth = 0.7.dp.toPx(),
+            )
         }
     }
     return m.border(0.75.dp, if (borderColor.isSpecified) borderColor else p.border, shape)
