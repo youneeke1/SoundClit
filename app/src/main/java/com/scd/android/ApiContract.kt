@@ -47,7 +47,8 @@ internal object ApiContract {
         val error = sync.text("errorCode")
 
         // Terminal account/permission errors must win even when a partial page has rows.
-        if (error !in setOf("auth_required", "not_found", "forbidden") && state.snapshotReady) return null
+        val terminalError = error == "auth_required" || error == "not_found" || error == "forbidden"
+        if (!terminalError && state.snapshotReady) return null
 
         // First hydration rows are useful to show, but cannot replace the local snapshot.
         // An older completed empty snapshot remains a valid fallback during refresh.
