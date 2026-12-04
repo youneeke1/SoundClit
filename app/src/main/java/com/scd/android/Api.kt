@@ -1334,7 +1334,30 @@ data class ScdMeta(
 @Serializable
 data class TrackUser(
     val urn: String? = null,
-    val username: Str@Serializable
+    val username: String = "",
+    val avatar_url: String? = null,
+)
+
+@Serializable
+data class PagedUsers(
+    val collection: List<Artist> = emptyList(),
+    val page: Int = 0,
+    val page_size: Int = 0,
+    val has_more: Boolean = false,
+)
+
+@Serializable
+data class Artist(
+    val urn: String,
+    val username: String = "",
+    val avatar_url: String? = null,
+    val followers_count: Int? = null,
+    val track_count: Int? = null,
+    val city: String? = null,
+    val country_code: String? = null,
+)
+
+@Serializable
 data class PagedPlaylists(
     val collection: List<Playlist> = emptyList(),
     val page: Int = 0,
@@ -1349,7 +1372,16 @@ data class PagedPlaylists(
     val complete: Boolean get() = !hasMorePages && (snapshotReady || (collection.isEmpty() && sync?.lastCompletedAt != null))
 }
 
-
+@Serializable
+data class Playlist(
+    val urn: String,
+    val title: String = "",
+    val artwork_url: String? = null,
+    val track_count: Int = 0,
+    val user: TrackUser? = null,
+    val kind: String? = null,
+    val sharing: String? = null,
+    val last_modified: String? = null,
     val permalink_url: String? = null,
 ) {
     val isAlbum: Boolean
