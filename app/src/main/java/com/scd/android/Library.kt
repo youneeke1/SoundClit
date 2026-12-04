@@ -73,7 +73,27 @@ object Library {
         if (session != Api.sessionId) return
         if (cached.isNotEmpty()) soundprint = Likes.visible(cached.distinctBy { it.urn }).take(300)
         if (!Prefs.offline && soundprint.isEmpty()) {
-            runCatching { refreshLikes() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            // Soundprint only needs a small sample. Do not trigger a full-account likes sync at startup.
+            val sampled = linkedMapOf<String, Track>()
+            var page = 0
+            var cursor: String? = null
+            while (sampled.size < 300 && page < 6 && session == Api.sessionId) {
+                val batch = runCatching {
+                    cursor?.let { Api.likedTracksNext(it, page, fresh = true) }
+                        ?: Api.likedTracks(page, fresh = true)
+                }.getOrElse {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    Logs.add("likes", "soundprint sample stopped at page=$page: ${it.message?.take(100)}")
+                    break
+                }
+                batch.collection.forEach { sampled.putIfAbsent(it.urn, it) }
+                if (!batch.hasMorePages) break
+                cursor = batch.next_href
+                page++
+            }
+            if (session == Api.sessionId && sampled.isNotEmpty()) {
+                soundprint = Likes.visible(sampled.values.toList()).take(300)
+            }
         }
     }
 
@@ -120,25 +140,46 @@ object Library {
         var nextHref: String? = null
         var allPagesReady = true
         val seenCursors = mutableSetOf<String>()
+        var previousPageUrns: List<String>? = null
         while (true) {
             if (session != Api.sessionId || Prefs.offline) throw kotlinx.coroutines.CancellationException("Library changed")
-            val batch = nextHref?.let { Api.likedTracksNext(it, page, fresh = true) }
-                ?: Api.likedTracks(page, fresh = true)
+            val batch = try {
+                nextHref?.let { Api.likedTracksNext(it, page, fresh = true) }
+                    ?: Api.likedTracks(page, fresh = true)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                allPagesReady = false
+                Logs.add("likes", "page=$page stopped; keeping partial catalog: ${e.message?.take(120)}")
+                break
+            }
             if (session != Api.sessionId) throw kotlinx.coroutines.CancellationException("Session changed")
             if (!batch.snapshotReady) allPagesReady = false
+            val pageUrns = batch.collection.map { it.urn }
+            if (pageUrns.isNotEmpty() && pageUrns == previousPageUrns) {
+                allPagesReady = false
+                LibraryPages.save(LibraryPages.ListKind.LIKES, page, emptyList(), false, session)
+                Logs.add("likes", "page=$page repeated previous page; stopping cursor loop")
+                break
+            }
+            previousPageUrns = pageUrns
             batch.collection.forEach { tracks.getOrPut(it.urn) { it } }
             Logs.add("likes", "page=$page rows=${batch.collection.size} unique=${tracks.size} more=${batch.hasMorePages} ready=${batch.snapshotReady} cursor=${!batch.next_href.isNullOrBlank()}")
             if (!batch.hasMorePages) break
-            // A page may overlap the previous page. Do not treat duplicate rows as end-of-library:
-            // only stop when the server repeats a cursor or exceeds the defensive page ceiling.
             val next = batch.next_href
             if (next != null && !seenCursors.add(next)) {
-                throw java.io.IOException("Likes pagination cursor repeated")
+                allPagesReady = false
+                LibraryPages.save(LibraryPages.ListKind.LIKES, page, emptyList(), false, session)
+                Logs.add("likes", "page=$page repeated cursor; stopping with ${tracks.size} tracks")
+                break
             }
             if (next == null && batch.collection.isEmpty()) break
             nextHref = next
             page++
-            if (page >= 250) throw java.io.IOException("Likes pagination exceeded safety limit")
+            if (page >= 250) {
+                allPagesReady = false
+                Logs.add("likes", "pagination safety ceiling reached at ${tracks.size} tracks")
+                break
+            }
         }
         var result = tracks.values.toList()
         // A broken one-page "complete" response must not replace a much larger local catalog.
@@ -184,7 +225,6 @@ object Library {
     }
 
     suspend fun likedPage(page: Int, fresh: Boolean, offline: Boolean): Pair<List<Track>, Boolean> {
-        if (page == 0 && fresh && !offline) return refreshLikes() to false
         if (offline) {
             if (page != 0) return emptyList<Track>() to false
             val session = Api.sessionId ?: return Likes.visible(Downloads.tracks().filter { Likes.isLiked(it.urn) }) to false
@@ -200,7 +240,7 @@ object Library {
             Downloads.tracks().filter { Likes.isLiked(it.urn) }.forEach { tracks.getOrPut(it.urn) { it } }
             return Likes.visible(tracks.values.toList()) to false
         }
-        if (page == 0) {
+        if (page == 0 && !fresh) {
             cachedPage(LibraryPages.ListKind.LIKES, 0)?.let { cached ->
                 Likes.seed(cached.tracks)
                 return cached.tracks to cached.more
@@ -209,17 +249,20 @@ object Library {
             if (local.isNotEmpty()) return local to false
         }
         val since = Likes.snapshot()
-        val res = if (page > 0) {
-            runCatching { Api.likedTracks(page, fresh = true) }.getOrElse { Api.likedTracks(page) }
-        } else {
-            Api.likedTracks(page)
+        val previousCursor = if (page > 0) cachedPage(LibraryPages.ListKind.LIKES, page - 1)?.nextHref else null
+        val res = when {
+            previousCursor != null -> Api.likedTracksNext(previousCursor, page, fresh = true)
+            page > 0 -> runCatching { Api.likedTracks(page, fresh = true) }.getOrElse { Api.likedTracks(page) }
+            else -> Api.likedTracks(page, fresh = fresh)
         }
         Likes.seed(res.collection, since)
         return res.collection to res.hasMorePages
     }
 
     suspend fun genrePage(page: Int, fresh: Boolean, offline: Boolean): Pair<List<Track>, Boolean> {
-        val res = Api.likedTracks(page, fresh = fresh && !offline)
+        val previousCursor = if (page > 0 && !offline) cachedPage(LibraryPages.ListKind.LIKES, page - 1)?.nextHref else null
+        val res = previousCursor?.let { Api.likedTracksNext(it, page, fresh = true) }
+            ?: Api.likedTracks(page, fresh = fresh && !offline)
         Likes.seed(res.collection)
         return res.collection to res.hasMorePages
     }
