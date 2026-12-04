@@ -128,7 +128,7 @@ fun FlowScreen() {
 private fun Masthead() {
     val p = LocalGlass.current
     val greeting = greetingText()
-    val name = Prefs.username ?: "SoundCloud"
+    val name = Prefs.username ?: "SoundClit"
     Column(
         Modifier
             .fillMaxWidth()
@@ -145,7 +145,7 @@ private fun Masthead() {
                     .border(1.dp, Color.White.copy(alpha = 0.42f), RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_equalizer), null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(painterResource(R.drawable.ic_launcher_full_foreground), null, tint = Color.Unspecified, modifier = Modifier.size(38.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
