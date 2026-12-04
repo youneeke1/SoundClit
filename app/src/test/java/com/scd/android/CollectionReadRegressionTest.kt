@@ -35,6 +35,14 @@ class CollectionReadRegressionTest {
         assertFalse(page.complete)
     }
 
+    @Test fun availableRowsDoNotWaitWhenAnOlderSnapshotExists() {
+        val body = pending.replace("\"lastCompletedAt\":null", "\"lastCompletedAt\":\"2026-11-10T00:00:00Z\"")
+        assertNull(ApiContract.collectionFailure(body))
+        val page = json.decodeFromString(PagedTracks.serializer(), body)
+        assertEquals(1, page.collection.size)
+        assertFalse(page.snapshotReady)
+    }
+
     @Test fun fullFiftyTrackPageContinuesEvenWhenServerSaysNoMore() {
         val rows = List(50) { Track(urn = "soundcloud:tracks:$it") }
         val page = PagedTracks(collection = rows, page_size = 50, has_more = false)
