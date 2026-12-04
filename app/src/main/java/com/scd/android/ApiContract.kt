@@ -40,15 +40,28 @@ internal object ApiContract {
 
     fun trackId(raw: String): String = raw.removePrefix("soundcloud:tracks:")
     fun collectionFailure(body: String): ApiHttpException? {
-        if (!pendingCollection(body)) return null
-        val sync = objectOf(body)?.get("sync") as? JsonObject
-        val error = sync?.text("errorCode")
+        val root = objectOf(body) ?: return null
+        val collection = root["collection"] as? JsonArray ?: return null
+        val sync = root["sync"] as? JsonObject ?: return null
+        val state = json.decodeFromJsonElement(CollectionSync.serializer(), sync)
+        val error = sync.text("errorCode")
+
+        // Terminal account/permission errors must win even when a partial page has rows.
+        if (error !in setOf("auth_required", "not_found", "forbidden") && state.snapshotReady) return null
+
+        // First hydration rows are useful to show, but cannot replace the local snapshot.
+        // An older completed empty snapshot remains a valid fallback during refresh.
+        if (error == null && (
+                (collection.isNotEmpty() && state.lastCompletedAt == null) ||
+                (collection.isEmpty() && state.lastCompletedAt != null)
+            )) return null
+
         val code = when (error) {
             "auth_required" -> "soundcloud_reauthorization_required"
             "not_found", "forbidden" -> "collection_$error"
             else -> "collection_refresh_pending"
         }
-        val retryAfter = (sync?.get("retryAfterSeconds") as? JsonPrimitive)?.longOrNull
+        val retryAfter = (sync["retryAfterSeconds"] as? JsonPrimitive)?.longOrNull
         return ApiHttpException(503, """{"code":"$code","message":"The collection is not ready"}""", retryAfter)
     }
 

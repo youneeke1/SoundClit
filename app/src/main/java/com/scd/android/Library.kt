@@ -101,15 +101,16 @@ object Library {
         val tracks = linkedMapOf<String, Track>()
         var page = 0
         var nextHref: String? = null
+        var allPagesReady = true
         val seenCursors = mutableSetOf<String>()
         while (true) {
             if (session != Api.sessionId || Prefs.offline) throw kotlinx.coroutines.CancellationException("Library changed")
             val batch = nextHref?.let { Api.likedTracksNext(it, page, fresh = true) }
                 ?: Api.likedTracks(page, fresh = true)
             if (session != Api.sessionId) throw kotlinx.coroutines.CancellationException("Session changed")
-            check(batch.snapshotReady) { "Likes are still syncing" }
+            if (!batch.snapshotReady) allPagesReady = false
             batch.collection.forEach { tracks.getOrPut(it.urn) { it } }
-            Logs.add("likes", "page=$page rows=${batch.collection.size} unique=${tracks.size} more=${batch.hasMorePages} cursor=${!batch.next_href.isNullOrBlank()}")
+            Logs.add("likes", "page=$page rows=${batch.collection.size} unique=${tracks.size} more=${batch.hasMorePages} ready=${batch.snapshotReady} cursor=${!batch.next_href.isNullOrBlank()}")
             if (!batch.hasMorePages) break
             // A page may overlap the previous page. Do not treat duplicate rows as end-of-library:
             // only stop when the server repeats a cursor or exceeds the defensive page ceiling.
@@ -123,6 +124,13 @@ object Library {
             if (page >= 250) throw java.io.IOException("Likes pagination exceeded safety limit")
         }
         val result = tracks.values.toList()
+        if (!allPagesReady) {
+            // Show rows from an initial hydration without replacing the authoritative liked set.
+            val partial = Likes.visible(result)
+            Logs.add("likes", "partial refresh: ${partial.size} available tracks; authoritative snapshot unchanged")
+            soundprint = partial.take(300)
+            return@withLock partial
+        }
         Logs.add("likes", "refresh complete: ${result.size} unique tracks across ${page + 1} pages")
         Likes.replaceAll(result, since)
         likedSnapshot = LikedSnapshot(session, result, TimeSource.Monotonic.markNow())

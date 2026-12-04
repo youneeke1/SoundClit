@@ -1218,7 +1218,7 @@ data class PagedTracks(
 ) {
     val snapshotReady: Boolean get() = sync?.snapshotReady != false
     val hasMorePages: Boolean get() = has_more || !next_href.isNullOrBlank()
-    val complete: Boolean get() = !hasMorePages && snapshotReady
+    val complete: Boolean get() = !hasMorePages && (snapshotReady || (collection.isEmpty() && sync?.lastCompletedAt != null))
 }
 
 @Serializable
@@ -1346,7 +1346,7 @@ data class PagedPlaylists(
     val sync: CollectionSync? = null,
 ) {
     val snapshotReady: Boolean get() = sync?.snapshotReady != false
-    val complete: Boolean get() = !has_more && snapshotReady
+    val complete: Boolean get() = !has_more && (snapshotReady || (collection.isEmpty() && sync?.lastCompletedAt != null))
 }
 
 @Serializable
