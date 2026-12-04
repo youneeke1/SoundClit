@@ -221,15 +221,15 @@ fun FloatingTabDock(
     Row(
         modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(62.dp)
             .dockGlass(shape, haze)
-            .padding(horizontal = 7.dp, vertical = 7.dp),
+            .padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         tabs.forEachIndexed { i, tab ->
             val active = i == selected
-            val itemShape = RoundedCornerShape(17.dp)
+            val itemShape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
                     .weight(1f)
@@ -249,12 +249,12 @@ fun FloatingTabDock(
                     painterResource(tab.icon),
                     null,
                     tint = if (active) p.accent else p.text2,
-                    modifier = Modifier.size(19.dp),
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
                     tab.label,
-                    style = GlassType.small.copy(fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium),
+                    style = GlassType.small.copy(fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium),
                     color = if (active) p.text else p.text2,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
