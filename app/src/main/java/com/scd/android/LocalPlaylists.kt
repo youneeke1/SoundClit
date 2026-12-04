@@ -431,23 +431,35 @@ object LocalPlaylists {
 
     private suspend fun fetchRemote(): Pair<List<Playlist>, Boolean>? {
         val out = mutableListOf<Playlist>()
+        val seenCursors = mutableSetOf<String>()
+        var nextHref: String? = null
         var page = 0
         var complete = false
         var snapshotReady = true
-        while (page < 40) {
-            val res = runCatching { Api.myPlaylists(page, 50, fresh = true) }.getOrElse {
+        while (page < 100) {
+            val cursor = nextHref
+            if (cursor != null && !seenCursors.add(cursor)) {
+                Logs.add("playlist", "owned playlist pagination repeated a cursor; keeping partial results")
+                break
+            }
+            val res = runCatching {
+                if (cursor != null) Api.myPlaylistsNext(cursor, fresh = true)
+                else Api.myPlaylists(page, 50, fresh = true)
+            }.getOrElse {
                 if (it is kotlinx.coroutines.CancellationException) throw it
                 Logs.add("playlist", "remote list unavailable: ${it.message?.take(80)}")
-                return null
+                return if (out.isEmpty()) null else out.distinctBy { p -> p.urn } to false
             }
             out += res.collection
             snapshotReady = snapshotReady && res.snapshotReady
-            if (!res.has_more || res.collection.isEmpty()) {
-                complete = snapshotReady && !res.has_more
+            if (!res.hasMorePages || res.collection.isEmpty()) {
+                complete = snapshotReady && !res.hasMorePages
                 break
             }
+            nextHref = res.next_href
             page++
         }
+        if (page >= 100) Logs.add("playlist", "owned playlist pagination reached the 100-page safety limit")
         return out.distinctBy { it.urn } to complete
     }
 

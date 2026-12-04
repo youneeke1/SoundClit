@@ -662,7 +662,20 @@ object Api {
     }
 
     suspend fun myPlaylists(page: Int = 0, limit: Int = 50, fresh: Boolean = false): PagedPlaylists =
-        getReadyJson("$API_BASE/me/playlists?limit=$limit&page=$page", PagedPlaylists.serializer(), fresh)
+        getReadyJson(
+            "$API_BASE/me/playlists?show_tracks=false&linked_partitioning=true&limit=$limit&page=$page",
+            PagedPlaylists.serializer(),
+            fresh,
+        )
+
+    suspend fun myPlaylistsNext(nextHref: String, fresh: Boolean = true): PagedPlaylists {
+        val path = pathOf(nextHref)
+        val route = path.substringBefore('?')
+        require(route == "/me/playlists" || route == "/playlists") {
+            "Unexpected owned-playlists pagination URL"
+        }
+        return getReadyJson("$API_BASE$path", PagedPlaylists.serializer(), fresh)
+    }
 
     suspend fun playlistTracks(urn: String, page: Int = 0, limit: Int = 50, fresh: Boolean = false): PagedTracks =
         getReadyJson("$API_BASE/playlists/${enc(urn)}/tracks?limit=$limit&page=$page", PagedTracks.serializer(), fresh)
@@ -1321,51 +1334,22 @@ data class ScdMeta(
 @Serializable
 data class TrackUser(
     val urn: String? = null,
-    val username: String = "",
-    val avatar_url: String? = null,
-)
-
-@Serializable
-data class PagedUsers(
-    val collection: List<Artist> = emptyList(),
-    val page: Int = 0,
-    val page_size: Int = 0,
-    val has_more: Boolean = false,
-)
-
-@Serializable
-data class Artist(
-    val urn: String,
-    val username: String = "",
-    val avatar_url: String? = null,
-    val followers_count: Int? = null,
-    val track_count: Int? = null,
-    val city: String? = null,
-    val country_code: String? = null,
-)
-
-@Serializable
+    val username: Str@Serializable
 data class PagedPlaylists(
     val collection: List<Playlist> = emptyList(),
     val page: Int = 0,
     val page_size: Int = 0,
     val has_more: Boolean = false,
     val sync: CollectionSync? = null,
+    val next_href: String? = null,
 ) {
     val snapshotReady: Boolean get() = sync?.snapshotReady != false
-    val complete: Boolean get() = !has_more && (snapshotReady || (collection.isEmpty() && sync?.lastCompletedAt != null))
+    val hasMorePages: Boolean get() = has_more || !next_href.isNullOrBlank() ||
+        (collection.isNotEmpty() && collection.size >= (page_size.takeIf { it > 0 } ?: 50))
+    val complete: Boolean get() = !hasMorePages && (snapshotReady || (collection.isEmpty() && sync?.lastCompletedAt != null))
 }
 
-@Serializable
-data class Playlist(
-    val urn: String,
-    val title: String = "",
-    val artwork_url: String? = null,
-    val track_count: Int = 0,
-    val user: TrackUser? = null,
-    val kind: String? = null,
-    val sharing: String? = null,
-    val last_modified: String? = null,
+
     val permalink_url: String? = null,
 ) {
     val isAlbum: Boolean
