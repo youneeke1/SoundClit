@@ -71,32 +71,27 @@ fun GlassTrackRow(
     var menu by remember { mutableStateOf(false) }
     if (menu) TrackActionsSheet(track, onDismiss = { menu = false }, onRemove = onRemove, onPlay = onClick)
     val locked = !Playback.playable(track) || dimmed
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(15.dp)
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
             .then(
-                if (current) {
-                    Modifier
-                        .background(Brush.horizontalGradient(listOf(p.glowStrong.copy(alpha = 0.35f), p.glow.copy(alpha = 0.04f))))
-                        .border(0.75.dp, p.accent.copy(alpha = 0.45f), shape)
-                } else {
-                    Modifier
-                        .background(p.fillMid.copy(alpha = if (p.dark) 0.34f else 0.52f), shape)
-                        .border(0.65.dp, p.border.copy(alpha = 0.55f), shape)
-                },
+                if (current) Modifier
+                    .background(Brush.horizontalGradient(listOf(p.accent.copy(alpha = 0.18f), Color.Transparent)))
+                    .border(1.dp, p.accent.copy(alpha = 0.38f), shape)
+                else Modifier
             )
             .combinedClickable(onClick = { if (!locked) onClick() }, onLongClick = { menu = true })
-            .padding(horizontal = 8.dp, vertical = 7.dp)
+            .padding(horizontal = 10.dp, vertical = 7.dp)
             .graphicsLayer { alpha = if (locked) 0.42f else 1f },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(46.dp)) {
-            Artwork(track.artModel("t120x120"), Modifier.size(46.dp), corner = 12.dp)
+        Box(Modifier.size(48.dp)) {
+            Artwork(track.artModel("t120x120"), Modifier.size(48.dp), corner = 11.dp)
             if (current) {
                 Box(
-                    Modifier.size(46.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.4f)),
+                    Modifier.size(48.dp).clip(RoundedCornerShape(11.dp)).background(Color.Black.copy(alpha = 0.42f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     EqBars(NowPlaying.isPlaying, Color.White, Modifier.width(18.dp).height(16.dp))
@@ -104,41 +99,36 @@ fun GlassTrackRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    track.displayTitle,
-                    style = GlassType.rowTitle,
-                    color = p.text,
-                    maxLines = 1,
-                    softWrap = !current,
-                    overflow = if (current) TextOverflow.Clip else TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false).then(if (current) Modifier.basicMarquee() else Modifier),
-                )
-            }
-            Spacer(Modifier.height(2.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Text(
+                track.displayTitle,
+                style = GlassType.rowTitle.copy(fontSize = 14.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold),
+                color = p.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (Downloads.isDownloaded(track.urn)) {
-                    Icon(painterResource(R.drawable.ic_check), null, tint = p.accent, modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(5.dp))
+                    Icon(painterResource(R.drawable.ic_check), null, tint = p.accent, modifier = Modifier.size(12.dp))
+                    Spacer(Modifier.width(4.dp))
                 }
-                TrackArtistNames(track, style = GlassType.small, color = p.text2, enabled = false)
+                TrackArtistNames(track, style = GlassType.small.copy(fontSize = 11.sp), color = p.text2, enabled = false)
             }
         }
         Spacer(Modifier.width(8.dp))
         if (note == null) {
-            Text(formatDuration(track.displayDuration), style = GlassType.mono, color = p.text3)
+            Text(formatDuration(track.displayDuration), style = GlassType.mono.copy(fontSize = 10.sp), color = p.text3)
         } else {
             Column(horizontalAlignment = Alignment.End) {
-                Text(formatDuration(track.displayDuration), style = GlassType.mono, color = p.text3)
-                Text(note, style = GlassType.mono, color = p.text2, maxLines = 1)
+                Text(formatDuration(track.displayDuration), style = GlassType.mono.copy(fontSize = 10.sp), color = p.text3)
+                Text(note, style = GlassType.mono.copy(fontSize = 9.sp), color = p.text2, maxLines = 1)
             }
         }
-        if (trailing != null) {
-            trailing()
-        } else if (!track.external) {
-            TrackLikeButton(track, Modifier.size(40.dp), p.accent, p.text3, 20.dp)
-        }
+        Spacer(Modifier.width(4.dp))
+        if (trailing != null) trailing()
+        else if (!track.external) TrackLikeButton(track, Modifier.size(34.dp), p.accent, p.text3, 17.dp)
     }
 }
 
@@ -154,7 +144,7 @@ fun LazyListScope.trackItems(
         GlassTrackRow(
             track = t,
             onClick = { onPlay(t) },
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 3.dp),
             dimmed = dimUndownloaded && !Downloads.isDownloaded(t.urn),
             trailing = trailing?.let { slot -> @Composable { slot(t) } },
             onRemove = onRemove?.let { remove -> { remove(t) } },
