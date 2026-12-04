@@ -33,16 +33,19 @@ object Downloads {
 
     fun moveDownloads(selection: String) {
         if (moveProgress?.running == true) return
-        val target = selection.takeIf { it.isNotEmpty() }?.let(::File) ?: volumes.internal
-        if (target != volumes.internal && target.path !in volumes.available()) return
+        val root = selection.takeIf { it.isNotEmpty() }?.let(::File) ?: volumes.internal
+        if (root != volumes.internal && root.path !in volumes.available()) return
         val cleanup = volumes.unfinished()
-        val urns = downloaded.filter { volumes.saved(it) != target || it in cleanup }
+        val tracksByUrn = synchronized(index) { index.toMap() }
+        fun destination(urn: String) = volumes.targetDirectory(root, tracksByUrn[urn])
+        val urns = downloaded.filter { volumes.saved(it) != destination(it) || it in cleanup }
         moveProgress = MoveProgress(selection, urns.size)
         App.scope.launch(Dispatchers.IO) {
             var done = 0
             var moved = 0
             try {
                 for (urn in urns) {
+                    val target = destination(urn)
                     if (!volumes.writable(target) || (!target.isDirectory && !target.mkdirs())) break
                     try {
                         if (fileAccess.tryMove(urn) {
@@ -273,6 +276,34 @@ object Downloads {
 
     private val jobQueue = ConcurrentLinkedQueue<DownloadJob>()
     private val drainMutex = Mutex()
+
+    var queuePaused by mutableStateOf(false)
+        private set
+
+    val queuedTracks: List<Track>
+        get() = jobQueue.flatMap { it.tracks }.distinctBy { it.urn }
+
+    val organizeByArtist: Boolean get() = ::volumes.isInitialized && volumes.organizeByArtist
+    val selectedStorage: String get() = if (::volumes.isInitialized) volumes.selected else ""
+
+    fun setOrganizeByArtist(enabled: Boolean) {
+        if (!::volumes.isInitialized || volumes.organizeByArtist == enabled) return
+        volumes.organizeByArtist = enabled
+        moveDownloads(volumes.selected)
+    }
+
+    fun pauseQueue() { queuePaused = true }
+    fun resumeQueue() { queuePaused = false }
+
+    fun cancelQueued(urn: String) {
+        val pending = jobQueue.toList()
+        jobQueue.clear()
+        pending.forEach { job ->
+            val remaining = job.tracks.filterNot { it.urn == urn }
+            if (remaining.isNotEmpty()) jobQueue.add(DownloadJob(remaining, job.playlistUrn, job.playlistTitle, job.key, job.upgrade))
+        }
+        queued = queued - urn
+    }
 
     var downloaded by mutableStateOf(setOf<String>())
         private set
@@ -635,7 +666,7 @@ object Downloads {
             art?.close()
             return@withContext isDownloaded(track.urn)
         }
-        val directory = volumes.destination(track.urn, existing = false)
+        val directory = volumes.destination(track.urn, existing = false, track = track)
         if (directory == null) {
             audio.close()
             art?.close()
@@ -697,7 +728,7 @@ object Downloads {
             if (isDownloaded(track.urn)) queued = queued - track.urn
             return@withContext localFile(track.urn) != null
         }
-        val directory = volumes.destination(track.urn, existing = isDownloaded(track.urn))
+        val directory = volumes.destination(track.urn, existing = isDownloaded(track.urn), track = track)
         if (directory == null) {
             queued = queued - track.urn
             Logs.add("download", "selected storage unavailable")
@@ -835,6 +866,7 @@ object Downloads {
 
     suspend fun drain() = drainMutex.withLock {
         while (true) {
+            while (queuePaused) delay(250L)
             val job = jobQueue.poll() ?: break
             runJob(job)
         }
@@ -855,6 +887,7 @@ object Downloads {
         try {
             notifyProgress(done, total, job.playlistUrn, job.playlistTitle, single)
             for (t in pending) {
+                while (queuePaused) delay(250L)
                 if (job.key != null && job.key in cancelledKeys) break
                 val ok = when {
                     job.upgrade -> upgradeOne(t, TrackTurns.Priority.BULK, QualityLadder.upgradeWanted())
