@@ -120,7 +120,7 @@ fun HeroPanel(
 ) {
     val p = LocalGlass.current
     val tint = glow ?: p.accent
-    val panelShape = RoundedCornerShape(topStart = 30.dp, topEnd = 22.dp, bottomEnd = 30.dp, bottomStart = 18.dp)
+    val panelShape = RoundedCornerShape(28.dp)
     Box(
         modifier
             .padding(horizontal = 14.dp)
@@ -136,6 +136,7 @@ fun HeroPanel(
                 )
             }
             .glass(panelShape, p, shadow = shadow, tint = tint.copy(alpha = tint.alpha * 0.10f))
+            .border(0.8.dp, Brush.linearGradient(listOf(p.borderHi.copy(alpha = 0.82f), p.border.copy(alpha = 0.35f), p.accent.copy(alpha = 0.16f))), panelShape)
             .padding(18.dp),
     ) {
         content()
@@ -169,12 +170,12 @@ fun AuraRing(spinning: Boolean, colors: List<Color>, corner: Dp, modifier: Modif
 @Composable
 fun SegmentDock(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalGlass.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(18.dp)
     BoxWithConstraints(
         modifier
             .padding(horizontal = 14.dp)
             .fillMaxWidth()
-            .height(52.dp)
+            .height(48.dp)
             .glass(shape, p, shadow = 0.dp)
             .padding(5.dp),
     ) {
@@ -185,7 +186,7 @@ fun SegmentDock(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, mo
                 .offset(x = x)
                 .width(w)
                 .fillMaxHeight()
-                .softShadow(RoundedCornerShape(17.dp), 10.dp, p.accent.copy(alpha = 0.45f))
+                .softShadow(RoundedCornerShape(15.dp), 10.dp, p.accent.copy(alpha = 0.45f))
                 .clip(RoundedCornerShape(17.dp))
                 .background(Brush.verticalGradient(listOf(p.glowStrong, p.glow.copy(alpha = 0.05f))))
                 .border(0.75.dp, p.accent.copy(alpha = 0.45f), RoundedCornerShape(17.dp)),

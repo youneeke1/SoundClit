@@ -137,18 +137,22 @@ private fun SearchHead(onSubmit: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top = 14.dp, bottom = 10.dp),
+            .padding(top = 10.dp, bottom = 8.dp),
     ) {
-        Eyebrow(stringResource(R.string.search_lens), Modifier.padding(horizontal = 20.dp), color = p.text3)
+        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(p.accent))
+            Spacer(Modifier.width(8.dp))
+            Eyebrow(stringResource(R.string.search_lens), color = p.text3)
+        }
         Spacer(Modifier.height(8.dp))
         GradientText(
             stringResource(R.string.search_title),
-            GlassType.hero,
+            GlassType.title.copy(fontSize = 30.sp),
             listOf(p.text, p.text, p.accentHover),
             Modifier.padding(horizontal = 20.dp),
             maxLines = 2,
         )
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
         SearchField(onSubmit)
         Spacer(Modifier.height(12.dp))
         if (Search.searched) CategoryPills() else GenreTicker()
@@ -159,13 +163,13 @@ private fun SearchHead(onSubmit: () -> Unit) {
 @Composable
 private fun SearchField(onSubmit: () -> Unit) {
     val p = LocalGlass.current
-    val shape = RoundedCornerShape(19.dp)
+    val shape = RoundedCornerShape(22.dp)
     Row(
         Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .height(54.dp)
-            .glass(shape, p, shadow = 10.dp)
+            .height(58.dp)
+            .glass(shape, p, shadow = 12.dp)
             .padding(start = 16.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

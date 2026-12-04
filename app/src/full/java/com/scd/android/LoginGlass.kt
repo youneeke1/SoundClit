@@ -113,7 +113,7 @@ fun GlassLoginScreen(onGuest: () -> Unit) {
     if (showPull) LinkQrDialog(push = false, onDismiss = { showPull = false })
 
     Box(Modifier.fillMaxSize()) {
-        Backdrop(colors = listOf(p.accent, Color(0xFF8B5CF6), Color(0xFF22D3EE)), stars = true)
+        Backdrop(colors = listOf(Color(0xFF7CF5E8), Color(0xFF16B9C1), Color(0xFF07546A)), stars = true)
         Column(
             Modifier
                 .fillMaxSize()
@@ -124,16 +124,16 @@ fun GlassLoginScreen(onGuest: () -> Unit) {
         ) {
             Spacer(Modifier.height(18.dp))
             Box(
-                Modifier.size(68.dp).glass(RoundedCornerShape(22.dp), p, shadow = 18.dp),
+                Modifier.size(76.dp).glass(RoundedCornerShape(25.dp), p, shadow = 20.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_wave), null, tint = p.text, modifier = Modifier.size(30.dp))
+                Icon(painterResource(R.drawable.ic_launcher_full_foreground), null, tint = Color.Unspecified, modifier = Modifier.size(52.dp))
             }
             Spacer(Modifier.height(20.dp))
             GradientText(
                 stringResource(R.string.login_qr_title),
                 GlassType.hero.copy(textAlign = TextAlign.Center),
-                listOf(p.text, Color(0xFFD8B4FE), p.text),
+                listOf(p.text, Color(0xFF00BFA5), p.text),
                 maxLines = 2,
             )
             Spacer(Modifier.height(8.dp))

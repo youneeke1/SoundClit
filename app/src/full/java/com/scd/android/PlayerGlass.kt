@@ -312,24 +312,32 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
             }
 
             Spacer(Modifier.height(22.dp))
-            Text(
-                "DRAG THE WAVEFORM TO SEEK",
-                style = GlassType.eyebrow.copy(fontSize = 9.sp, letterSpacing = 1.5.sp),
-                color = p.text3,
-                modifier = Modifier.padding(bottom = 7.dp),
-            )
-            val samples = rememberWaveSamples(urn, NowPlaying.waveformUrl ?: fullTrack?.waveform_url, 96)
-            Waveform(
-                samples = samples,
-                progress = {
-                    val d = effectiveDuration()
-                    if (d > 0) NowPlaying.position.toFloat() / d else 0f
-                },
-                height = 68.dp,
-                reflection = false,
-                onSeek = if (Together.isGuest) null else { f -> seekFraction(f) },
-            )
-            TimeRow(apiDuration, immersive)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .glass(RoundedCornerShape(22.dp), p, shadow = 0.dp)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Eyebrow("PLAYBACK TIMELINE", color = p.text3)
+                    Spacer(Modifier.weight(1f))
+                    Text("DRAG · RELEASE", style = GlassType.eyebrow.copy(fontSize = 8.sp, letterSpacing = 1.sp), color = p.accent)
+                }
+                Spacer(Modifier.height(9.dp))
+                val samples = rememberWaveSamples(urn, NowPlaying.waveformUrl ?: fullTrack?.waveform_url, 112)
+                Waveform(
+                    samples = samples,
+                    progress = {
+                        val d = effectiveDuration()
+                        if (d > 0) NowPlaying.position.toFloat() / d else 0f
+                    },
+                    height = 72.dp,
+                    reflection = false,
+                    durationMs = effectiveDuration(),
+                    onSeek = if (Together.isGuest) null else { f -> seekFraction(f) },
+                )
+                TimeRow(apiDuration, immersive)
+            }
 
             Spacer(Modifier.height(10.dp))
             if (Together.isGuest) {

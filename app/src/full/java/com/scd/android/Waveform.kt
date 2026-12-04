@@ -1,11 +1,12 @@
 package com.scd.android
 
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,8 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 
 @Composable
 fun rememberWaveSamples(urn: String?, waveformUrl: String?, bars: Int): List<Float> {
@@ -58,6 +61,7 @@ fun Waveform(
     reflection: Boolean = false,
     glow: Boolean = true,
     onSeek: ((Float) -> Unit)? = null,
+    durationMs: Long = 0L,
 ) {
     val p = LocalGlass.current
     val muted = p.text.copy(alpha = 0.26f)
@@ -65,32 +69,26 @@ fun Waveform(
     val seek by rememberUpdatedState(onSeek.takeUnless { Together.isGuest })
     val total = if (reflection) height * 1.35f else height
     val glowSamples = remember(samples) { samples.map { (it * 1.12f).coerceAtMost(1.05f) } }
-    Spacer(
+    Box(
         modifier
             .fillMaxWidth()
             .height(total)
             .then(
                 if (onSeek != null && !Together.isGuest) {
-                    Modifier
-                        .pointerInput(Unit) {
-                            detectTapGestures { o -> seek?.invoke((o.x / size.width).coerceIn(0f, 1f)) }
-                        }
-                        .pointerInput(Unit) {
-                            detectHorizontalDragGestures(
-                                onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f) },
-                                onDragEnd = {
-                                    if (drag >= 0f) seek?.invoke(drag)
-                                    drag = -1f
-                                },
-                                onDragCancel = { drag = -1f },
-                                onHorizontalDrag = { change, _ ->
-                                    val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
-                                    drag = fraction
-                                    // Scrub continuously while the finger moves, like SoundCloud's waveform.
-                                    seek?.invoke(fraction)
-                                },
-                            )
-                        }
+                    Modifier.pointerInput(durationMs) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f) },
+                            onDragEnd = {
+                                if (drag >= 0f) seek?.invoke(drag)
+                                drag = -1f
+                            },
+                            onDragCancel = { drag = -1f },
+                            onHorizontalDrag = { change, _ ->
+                                drag = (change.position.x / size.width).coerceIn(0f, 1f)
+                                change.consume()
+                            },
+                        )
+                    }
                 } else Modifier,
             )
             .drawBehind {
@@ -128,5 +126,21 @@ fun Waveform(
                     }
                 }
             },
-    )
+    ) {
+        if (drag >= 0f) {
+            val previewMs = (drag * durationMs).toLong().coerceAtLeast(0L)
+            Text(
+                text = "${formatWaveTime(previewMs)} / ${formatWaveTime(durationMs)}",
+                modifier = Modifier.align(Alignment.TopCenter),
+                color = p.text,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+private fun formatWaveTime(ms: Long): String {
+    val seconds = (ms.coerceAtLeast(0L) / 1000L).toInt()
+    return "%d:%02d".format(seconds / 60, seconds % 60)
 }

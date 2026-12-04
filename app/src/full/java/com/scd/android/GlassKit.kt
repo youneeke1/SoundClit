@@ -97,6 +97,18 @@ fun Modifier.glass(
     }
     if (sheen) {
         m = m.drawWithContent {
+            drawRect(
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (p.dark) 0.055f else 0.12f),
+                        Color.Transparent,
+                        p.accent.copy(alpha = if (p.dark) 0.035f else 0.045f),
+                    ),
+                    start = Offset.Zero,
+                    end = Offset(size.width, size.height),
+                ),
+                size = size,
+            )
             drawContent()
             val w = size.width
             drawLine(

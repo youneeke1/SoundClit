@@ -171,7 +171,7 @@ fun defaultFxMode(context: Context): FxMode {
 fun resolveFxMode(context: Context): FxMode =
     FxMode.entries.firstOrNull { it.key == Prefs.effects } ?: defaultFxMode(context)
 
-val LocalGlass = staticCompositionLocalOf { glassPalette(true, Color(0xFF078FD0), Color(0xFF00BFA5)) }
+val LocalGlass = staticCompositionLocalOf { glassPalette(true, Color(0xFF00BFA5), Color(0xFF38D9C8)) }
 val LocalFx = staticCompositionLocalOf { Fx(FxMode.Light) }
 
 @Composable
