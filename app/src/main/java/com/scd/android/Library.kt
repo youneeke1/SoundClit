@@ -21,6 +21,11 @@ object Library {
         it.session == Api.sessionId && it.savedAt.elapsedNow().inWholeSeconds < 15
     }?.let { Likes.visible(it.tracks) }
 
+    // A local like/unlike changes the authoritative set; never reuse a pre-mutation snapshot.
+    internal fun invalidateLikesSnapshot() {
+        likedSnapshot = null
+    }
+
     fun reset() {
         likedSnapshot = null
         likedPlaylists = emptyList()
