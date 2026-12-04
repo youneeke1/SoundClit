@@ -257,7 +257,17 @@ private fun DesktopShell() {
                             } else if(openedPlaylist != null) {
                                 Row(verticalAlignment=Alignment.CenterVertically) {
                                     IconButton(onClick={ openedPlaylist=null; playlistTracks=emptyList() }) { Icon(Icons.Default.ArrowBack,null) }
-                                    Text(openedPlaylist!!.title,fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+                                    Text(openedPlaylist!!.title,fontSize=18.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
+                                    TextButton(enabled=!busy,onClick={
+                                        val current=openedPlaylist!!
+                                        val sharing=if(current.sharing=="private") "public" else "private"
+                                        runTask("Updating playlist privacy…") {
+                                            SoundCloudGateway.setPlaylistSharing(current.urn,sharing)
+                                            val updated=current.copy(sharing=sharing)
+                                            openedPlaylist=updated
+                                            playlists=playlists.map { if(it.urn==updated.urn) updated else it }
+                                        }
+                                    }) { Text(if(openedPlaylist!!.sharing=="private") "Make public" else "Make private") }
                                 }
                                 LazyColumn(Modifier.fillMaxSize()) {
                                     items(playlistTracks,key={it.urn}) { track ->
