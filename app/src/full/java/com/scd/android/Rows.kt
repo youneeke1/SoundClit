@@ -193,7 +193,7 @@ fun PlaylistRowGlass(
             .padding(horizontal = 12.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlaylistArtwork(playlist, 52.dp, 14.dp)
@@ -229,7 +229,7 @@ fun ArtistRowGlass(name: String, avatar: String?, subtitle: String?, onClick: ()
             .padding(horizontal = 12.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
