@@ -180,6 +180,15 @@ private fun DesktopShell() {
                                 }
                             }
                         }
+                        "History" -> {
+                            Text("Recently played",fontSize=21.sp,fontWeight=FontWeight.SemiBold)
+                            if(DesktopPlayer.history.value.isEmpty()) Text("Your listening history will appear here.",color=Muted,modifier=Modifier.padding(top=12.dp))
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                items(DesktopPlayer.history.value,key={it.urn}) { track ->
+                                    TrackRow(track,selectedTrack==track,onClick={playTrack(track,DesktopPlayer.history.value)})
+                                }
+                            }
+                        }
                         "Queue" -> {
                             Text("Playback queue",fontSize=21.sp,fontWeight=FontWeight.SemiBold)
                             if(DesktopPlayer.queue.value.isEmpty()) Text("Play a track from Search, Discover, Library or a playlist to build the queue.",color=Muted,modifier=Modifier.padding(top=12.dp))
