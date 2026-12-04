@@ -133,39 +133,40 @@ private fun Masthead() {
         Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 18.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 20.dp),
     ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LivePill(stringResource(R.string.tab_flow), live = NowPlaying.isPlaying)
-                    Spacer(Modifier.width(10.dp))
-                    Eyebrow(stringResource(R.string.river_personal), color = p.text3)
-                }
-                Spacer(Modifier.height(16.dp))
-                val first = greeting.substringBefore(' ')
-                val rest = greeting.removePrefix(first)
-                val accentBrush = Brush.linearGradient(listOf(p.accentHover, Color(0xFFFF4FA3).copy(alpha = 0.95f)))
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(color = p.text)) { append(first) }
-                        withStyle(SpanStyle(brush = accentBrush)) { append("$rest,") }
-                        append("\n")
-                        withStyle(SpanStyle(color = p.text)) { append(name) }
-                    },
-                    style = GlassType.hero,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
-                    .size(58.dp)
-                    .shadow(20.dp, CircleShape, clip = false, ambientColor = p.accent, spotColor = p.accent)
-                    .clip(CircleShape)
+                    .size(46.dp)
+                    .shadow(16.dp, RoundedCornerShape(16.dp), ambientColor = p.accent, spotColor = p.accent)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Brush.linearGradient(listOf(p.accent, p.glowStrong)))
-                    .border(1.dp, p.accent.copy(alpha = 0.6f), CircleShape),
+                    .border(1.dp, Color.White.copy(alpha = 0.42f), RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_equalizer), null, tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "SOUNDCLIT",
+                    style = GlassType.eyebrow.copy(fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.2.sp),
+                    color = p.text,
+                )
+                Text(
+                    "YOUR PERSONAL STREAM",
+                    style = GlassType.small.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.35.sp),
+                    color = p.text3,
+                )
+            }
+            Box(
+                Modifier
+                    .size(46.dp)
+                    .shadow(12.dp, CircleShape, clip = false, ambientColor = p.accent.copy(alpha = 0.3f))
+                    .clip(CircleShape)
+                    .background(p.surface)
+                    .border(1.dp, p.border, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 val avatar = Prefs.avatarUrl
@@ -174,15 +175,39 @@ private fun Masthead() {
                         model = Api.artworkUrl(avatar, "t120x120"),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize(),
+                        modifier = Modifier.matchParentSize().clip(CircleShape),
                     )
                 } else {
-                    Icon(painterResource(R.drawable.ic_user), null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    Icon(painterResource(R.drawable.ic_user), null, tint = p.text, modifier = Modifier.size(22.dp))
                 }
             }
         }
+        Spacer(Modifier.height(24.dp))
+        Text(
+            greeting + ",",
+            style = GlassType.small.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp),
+            color = p.text2,
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            name,
+            style = GlassType.hero.copy(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.3).sp),
+            color = p.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.wave_tagline), style = GlassType.body, color = p.text2)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(if (NowPlaying.isPlaying) p.accent else p.text3))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                if (NowPlaying.isPlaying) "IN THE FLOW · " + NowPlaying.title else stringResource(R.string.wave_tagline),
+                style = GlassType.small.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                color = p.text2,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
