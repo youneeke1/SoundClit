@@ -19,3 +19,6 @@ source README are included with the artifact.
 The upstream client documents SoundCloud sign-in, playback, listening history
 and statistics, downloads, and offline playback. SoundClit-specific work will
 be tracked here as the project is adapted and verified.
+
+
+CI uses the Android SDK preinstalled on GitHub-hosted runners and Gradle's setup action.
