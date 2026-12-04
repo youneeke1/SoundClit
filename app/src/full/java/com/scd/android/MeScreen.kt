@@ -309,7 +309,7 @@ private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPla
     val playlists = LocalPlaylists.visible.size + Library.likedPlaylists.distinctBy { it.urn }.size
     var auraOpen by remember { mutableStateOf(false) }
     if (auraOpen) AuraPickerDialog(onDismiss = { auraOpen = false })
-    HeroPanel(glow = aura.first().copy(alpha = .55f), shadow = 0.dp) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
