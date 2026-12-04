@@ -41,6 +41,7 @@
     <string name="theme_system">Как в системе</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_light">Светлая</string>
+    <string name="theme_burgundy">Бордовая</string>
     <string name="offline_mode">Автономный режим</string>
     <string name="rename">Переименовать</string>
     <string name="save">Сохранить</string>
