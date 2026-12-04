@@ -81,7 +81,11 @@ fun GlassTrackRow(
                     Modifier
                         .background(Brush.horizontalGradient(listOf(p.glowStrong.copy(alpha = 0.35f), p.glow.copy(alpha = 0.04f))))
                         .border(0.75.dp, p.accent.copy(alpha = 0.45f), shape)
-                } else Modifier,
+                } else {
+                    Modifier
+                        .background(p.fillMid.copy(alpha = if (p.dark) 0.34f else 0.52f), shape)
+                        .border(0.65.dp, p.border.copy(alpha = 0.55f), shape)
+                },
             )
             .combinedClickable(onClick = { if (!locked) onClick() }, onLongClick = { menu = true })
             .padding(horizontal = 8.dp, vertical = 7.dp)
