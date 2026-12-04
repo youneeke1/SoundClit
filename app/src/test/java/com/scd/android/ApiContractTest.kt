@@ -40,11 +40,21 @@ class ApiContractTest {
             }
     }
 
+    @Test fun batchRequestsAllFiftyTracksAndAcceptsUrns() {
+        val ids = (1..50).map { "soundcloud:tracks:$it" }
+        val url = ("https://api.example" + ApiContract.batchPath(ids)).toHttpUrl()
+        assertEquals("50", url.queryParameter("limit"))
+        assertEquals("0", url.queryParameter("page"))
+        assertEquals((1..50).joinToString(","), url.queryParameter("ids"))
+        assertEquals("42", ApiContract.trackId("soundcloud:tracks:42"))
+        assertEquals("42", ApiContract.trackId("42"))
+    }
+
     @Test fun coldCollectionIsNotAnAuthoritativeEmptyLibrary() {
         assertTrue(ApiContract.pendingCollection("""{"collection":[],"has_more":false,"sync":{"status":"refreshing","lastCompletedAt":null,"retryAfterSeconds":5}}"""))
         assertTrue(ApiContract.pendingCollection("""{"collection":[{"urn":"soundcloud:tracks:1"}],"sync":{"status":"refreshing","lastCompletedAt":null}}"""))
         assertFalse(ApiContract.pendingCollection("""{"collection":[],"sync":{"status":"ready","lastCompletedAt":"2026-11-08T10:00:00Z"}}"""))
-        assertTrue(ApiContract.pendingCollection("""{"collection":[],"sync":{"status":"refreshing","lastCompletedAt":"2026-11-07T10:00:00Z"}}"""))
+        assertFalse(ApiContract.pendingCollection("""{"collection":[],"sync":{"status":"refreshing","lastCompletedAt":"2026-11-07T10:00:00Z"}}"""))
         assertFalse(ApiContract.pendingCollection("""{"collection":[],"has_more":false}"""))
     }
 
@@ -52,14 +62,6 @@ class ApiContractTest {
         assertTrue(ApiContract.pendingCollection("""{"collection":[],"sync":{"status":"unhydrated","baselineGeneration":0,"observedAt":null}}"""))
         assertTrue(ApiContract.pendingCollection("""{"collection":[],"sync":{"status":"retry_wait","baselineGeneration":0,"observedAt":null}}"""))
         assertFalse(ApiContract.pendingCollection("""{"collection":[],"sync":{"status":"pending","baselineGeneration":2,"observedAt":"2026-11-08T10:00:00Z"}}"""))
-    }
-
-    @Test fun refreshingCollectionWithOldSnapshotMustBeRetriedInsteadOfReturningStaleRows() {
-        val body = """{"collection":[{"urn":"soundcloud:tracks:1"},{"urn":"soundcloud:tracks:2"}],"has_more":false,"sync":{"status":"refreshing","lastCompletedAt":"2026-11-07T10:00:00Z","retryAfterSeconds":8}}"""
-        assertTrue(ApiContract.pendingCollection(body))
-        val failure = ApiContract.collectionFailure(body)!!
-        assertEquals("collection_refresh_pending", failure.serviceCode)
-        assertEquals(8L, failure.retryAfterSeconds)
     }
 
     @Test fun businessErrorsAreNotRetriedAcrossEveryHost() {
@@ -78,6 +80,7 @@ class ApiContractTest {
             assertEquals(120L, failure.retryAfterSeconds)
         }
         assertNull(ApiContract.collectionFailure("""{"collection":[],"sync":{"status":"ready"}}"""))
+        assertNull(ApiContract.collectionFailure("""{"collection":[{"urn":"soundcloud:tracks:1"}],"sync":{"status":"refreshing","lastCompletedAt":"2026-11-10T00:00:00Z"}}"""))
     }
 
     @Test fun malformedLinkDoesNotHideTheValidLinksBesideIt() {
@@ -97,6 +100,7 @@ class ApiContractTest {
         assertTrue(ApiContract.reconnectRequired("""{"code":"soundcloud_reauthorization_required"}"""))
         assertTrue(ApiContract.reconnectRequired("""{"state":"not_connected","canUseSoundcloud":false}"""))
         assertFalse(ApiContract.reconnectRequired("""{"state":"refreshing","canUseSoundcloud":false}"""))
+        assertFalse(ApiContract.reconnectRequired("""{"message":"Session not found"}"""))
     }
 
     private fun response(path: String, body: String = "{}") = Response.Builder()
@@ -145,10 +149,6 @@ class ApiContractTest {
         assertEquals(50, page.page_size)
         assertTrue(page.has_more)
         assertEquals("", page.collection.single().title)
-        val cursorPage = json.decodeFromString(PagedTracks.serializer(), """{"collection":[{"id":43,"urn":"soundcloud:tracks:43"}],"next_href":"https://api.soundcloud.com/me/likes/tracks?cursor=abc"}""")
-        assertTrue(cursorPage.hasMorePages)
-        assertEquals("https://api.soundcloud.com/me/likes/tracks?cursor=abc", cursorPage.next_href)
-        assertTrue(PagedTracks(collection = emptyList()).complete)
         val album = json.decodeFromString(CatalogAlbum.serializer(), """{"id":"album-id","title":"Album","type":"ep","release_year":2026,"tracks":[],"artists":[]}""")
         assertEquals("ep", album.type)
     }

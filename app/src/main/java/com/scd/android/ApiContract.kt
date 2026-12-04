@@ -48,6 +48,8 @@ internal object ApiContract {
             "not_found", "forbidden" -> "collection_$error"
             else -> "collection_refresh_pending"
         }
+        val collection = objectOf(body)?.get("collection") as? JsonArray
+        if (code == "collection_refresh_pending" && !collection.isNullOrEmpty()) return null
         val retryAfter = (sync?.get("retryAfterSeconds") as? JsonPrimitive)?.longOrNull
         return ApiHttpException(503, """{"code":"$code","message":"The collection is not ready"}""", retryAfter)
     }
