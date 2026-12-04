@@ -36,8 +36,8 @@ internal class DownloadVolumes(private val context: Context, val internal: File)
     fun saved(urn: String): File = prefs.getString("file:$urn", null)?.let(::File) ?: internal
 
     fun writable(directory: File): Boolean {
-        val root = internal.absoluteFile.normalize().path
-        val path = directory.absoluteFile.normalize().path
+        val root = internal.absoluteFile.toPath().normalize().toString()
+        val path = directory.absoluteFile.toPath().normalize().toString()
         if (path == root || path.startsWith(root + File.separator)) return true
         return runCatching { Environment.getExternalStorageState(directory) == Environment.MEDIA_MOUNTED }.getOrDefault(false)
     }
