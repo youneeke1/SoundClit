@@ -3,6 +3,7 @@ package com.scd.android
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
@@ -215,60 +216,54 @@ fun FloatingTabDock(
     modifier: Modifier = Modifier,
 ) {
     val p = LocalGlass.current
-    val shape = RoundedCornerShape(26.dp)
-    BoxWithConstraints(
+    val shape = RoundedCornerShape(23.dp)
+    Row(
         modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(62.dp)
             .dockGlass(shape, haze)
-            .padding(6.dp),
+            .padding(horizontal = 7.dp, vertical = 6.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(7.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val tabWidth = maxWidth / tabs.size
-        val pillX by animateDpAsState(tabWidth * selected, tween(500, easing = EaseApple), label = "pill")
-        Box(
-            Modifier
-                .offset(x = pillX)
-                .width(tabWidth)
-                .fillMaxHeight()
-                .softShadow(RoundedCornerShape(20.dp), 12.dp, p.accent.copy(alpha = 0.45f))
-                .clip(RoundedCornerShape(20.dp))
-                .background(Brush.verticalGradient(listOf(p.glowStrong, p.glow.copy(alpha = 0.05f))))
-                .border(0.75.dp, p.accent.copy(alpha = 0.45f), RoundedCornerShape(20.dp)),
-        )
-        Row(Modifier.fillMaxSize()) {
-            tabs.forEachIndexed { i, tab ->
-                val active = i == selected
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(20.dp))
-                        .pressable { onSelect(i) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                ) {
-                    Icon(
-                        painterResource(tab.icon),
-                        null,
-                        tint = if (active) p.text else p.text2,
-                        modifier = Modifier
-                            .size(22.dp)
-                            .drawBehind {
-                                if (active) {
-                                    drawCircle(
-                                        Brush.radialGradient(listOf(p.accent.copy(alpha = 0.55f), Color.Transparent), radius = size.minDimension * 1.3f),
-                                        radius = size.minDimension * 1.3f,
-                                    )
-                                }
-                            }
-                            .graphicsLayer { alpha = if (active) 1f else 0.85f },
+        tabs.forEachIndexed { i, tab ->
+            val active = i == selected
+            val weight by animateFloatAsState(
+                targetValue = if (active) 1.55f else 0.82f,
+                animationSpec = tween(420, easing = EaseApple),
+                label = "dockWeight$i",
+            )
+            val itemShape = RoundedCornerShape(if (active) 19.dp else 17.dp)
+            Row(
+                Modifier
+                    .weight(weight)
+                    .fillMaxHeight()
+                    .clip(itemShape)
+                    .then(
+                        if (active) Modifier
+                            .background(Brush.linearGradient(listOf(p.glowStrong.copy(alpha = 0.95f), p.glow.copy(alpha = 0.30f))))
+                            .border(0.8.dp, p.accent.copy(alpha = 0.42f), itemShape)
+                        else Modifier
                     )
-                    Spacer(Modifier.height(2.dp))
+                    .pressable { onSelect(i) }
+                    .padding(horizontal = if (active) 13.dp else 0.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painterResource(tab.icon),
+                    null,
+                    tint = if (active) p.text else p.text2,
+                    modifier = Modifier.size(20.dp),
+                )
+                if (active) {
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         tab.label,
-                        style = GlassType.small.copy(fontSize = 11.sp),
-                        color = if (active) p.text else p.text2,
+                        style = GlassType.small.copy(fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                        color = p.text,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
