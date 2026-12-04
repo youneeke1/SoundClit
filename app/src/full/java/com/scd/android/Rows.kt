@@ -84,26 +84,26 @@ fun GlassTrackRow(
                 else Modifier
             )
             .combinedClickable(onClick = { if (!locked) onClick() }, onLongClick = { menu = true })
-            .padding(horizontal = 10.dp, vertical = 7.dp)
+            .padding(horizontal = 8.dp, vertical = 5.dp)
             .graphicsLayer { alpha = if (locked) 0.42f else 1f },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp)) {
-            Artwork(track.artModel("t120x120"), Modifier.size(48.dp), corner = 11.dp)
+        Box(Modifier.size(42.dp)) {
+            Artwork(track.artModel("t120x120"), Modifier.size(42.dp), corner = 10.dp)
             if (current) {
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(11.dp)).background(Color.Black.copy(alpha = 0.42f)),
+                    Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(alpha = 0.42f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     EqBars(NowPlaying.isPlaying, Color.White, Modifier.width(18.dp).height(16.dp))
                 }
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
                 track.displayTitle,
-                style = GlassType.rowTitle.copy(fontSize = 14.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold),
+                style = GlassType.rowTitle.copy(fontSize = 13.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold),
                 color = p.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -129,7 +129,7 @@ fun GlassTrackRow(
         }
         Spacer(Modifier.width(4.dp))
         if (trailing != null) trailing()
-        else if (!track.external) TrackLikeButton(track, Modifier.size(34.dp), p.accent, p.text3, 17.dp)
+        else if (!track.external) TrackLikeButton(track, Modifier.size(30.dp), p.accent, p.text3, 15.dp)
     }
 }
 
