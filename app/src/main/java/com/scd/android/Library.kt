@@ -109,12 +109,14 @@ object Library {
             check(batch.snapshotReady) { "Likes are still syncing" }
             val previousSize = tracks.size
             batch.collection.forEach { tracks.getOrPut(it.urn) { it } }
+            Logs.add("likes", "page=$page rows=${batch.collection.size} unique=${tracks.size} more=${batch.hasMorePages} cursor=${!batch.next_href.isNullOrBlank()}")
             if (!batch.hasMorePages) break
             check(tracks.size > previousSize) { "Likes page did not advance" }
             nextHref = batch.next_href
             page++
         }
         val result = tracks.values.toList()
+        Logs.add("likes", "refresh complete: ${result.size} unique tracks across ${page + 1} pages")
         Likes.replaceAll(result, since)
         likedSnapshot = LikedSnapshot(session, result, TimeSource.Monotonic.markNow())
         val visible = Likes.visible(result)
