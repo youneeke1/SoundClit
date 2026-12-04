@@ -496,8 +496,13 @@ private fun qualityText(urn: String?, saved: Boolean, offlineQuality: String?): 
     if (saved && offlineQuality != null) {
         val parts = offlineQuality.split(' ')
         val tier = parts.firstOrNull()?.takeIf { it != "?" } ?: "SQ"
-        val kbps = parts.getOrNull(1)?.removeSuffix("k")?.toIntOrNull()
-        return if (kbps != null) "$tier · $kbps kbps" else tier
+        val detail = parts.getOrNull(1)
+        val kbps = detail?.removeSuffix("k")?.toIntOrNull()
+        return when {
+            kbps != null -> "$tier · $kbps kbps"
+            !detail.isNullOrBlank() -> "$tier · ${detail.uppercase()}"
+            else -> tier
+        }
     }
     return if (ScDataSource.wasHq(urn)) "HQ" else "SQ"
 }
