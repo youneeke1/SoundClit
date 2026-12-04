@@ -57,7 +57,8 @@ fun StorageManagerScreen() {
         item(key = "storage:summary") {
             Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
                 Text("Downloaded music", style = GlassType.section, color = LocalGlass.current.text)
-                Text("${stored.size} tracks · ${formatStorageBytes(total)}", style = GlassType.body, color = LocalGlass.current.text2)
+                Text("${stored.size} tracks · ${formatStorageBytes(total)} used", style = GlassType.body, color = LocalGlass.current.text2)
+                Text("${formatStorageBytes(Downloads.storageRoot.usableSpace.coerceAtLeast(0L))} free on selected storage", style = GlassType.small, color = LocalGlass.current.text3)
                 Text("Files are stored in the app's download location. Removing a track here deletes its downloaded copy, not the SoundCloud like.", style = GlassType.small, color = LocalGlass.current.text3, modifier = Modifier.padding(top = 6.dp))
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
