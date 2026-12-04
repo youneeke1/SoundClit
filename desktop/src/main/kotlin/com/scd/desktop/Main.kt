@@ -53,7 +53,7 @@ private fun DesktopShell() {
     var likedTracks by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var selectedTrack by remember { mutableStateOf<MusicItem?>(null) }
-    val pages = listOf("Home", "Discover", "Search", "Library", "Playlists", "Downloads", "History", "Settings")
+    val pages = listOf("Home", "Discover", "Search", "Library", "Playlists", "Queue", "Downloads", "History", "Settings")
 
     fun runTask(label: String, task: suspend () -> Unit) {
         scope.launch {
@@ -105,7 +105,7 @@ private fun DesktopShell() {
                     }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(when(item) {
                         "Home" -> Icons.Default.Home; "Discover" -> Icons.Default.Explore; "Search" -> Icons.Default.Search
-                        "Library" -> Icons.Default.LibraryMusic; "Playlists" -> Icons.Default.QueueMusic
+                        "Library" -> Icons.Default.LibraryMusic; "Playlists" -> Icons.Default.QueueMusic; "Queue" -> Icons.Default.PlaylistPlay
                         "Downloads" -> Icons.Default.Download; "History" -> Icons.Default.History; else -> Icons.Default.Settings
                     }, null, tint = if(selected) Blue else Muted, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.width(12.dp)); Text(item, color = if(selected) Color.White else Muted, fontWeight = if(selected) FontWeight.SemiBold else FontWeight.Normal)
@@ -180,6 +180,17 @@ private fun DesktopShell() {
                                 }
                             }
                         }
+                        "Queue" -> {
+                            Text("Playback queue",fontSize=21.sp,fontWeight=FontWeight.SemiBold)
+                            if(DesktopPlayer.queue.value.isEmpty()) Text("Play a track from Search, Discover, Library or a playlist to build the queue.",color=Muted,modifier=Modifier.padding(top=12.dp))
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                items(DesktopPlayer.queue.value,key={it.urn}) { track ->
+                                    TrackRow(track,DesktopPlayer.queue.value.getOrNull(DesktopPlayer.index.value)==track,onClick={
+                                        playTrack(track,DesktopPlayer.queue.value)
+                                    })
+                                }
+                            }
+                        }
                         "Library", "Playlists" -> {
                             val showingLiked = page == "Library"
                             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -244,11 +255,13 @@ private fun DesktopShell() {
                 Text(selectedTrack?.artist ?: "Select a track", color=Muted, fontSize=11.sp)
             }
             Spacer(Modifier.weight(1f))
+            IconButton(onClick={ DesktopPlayer.shuffle.value = !DesktopPlayer.shuffle.value }) { Icon(Icons.Default.Shuffle,null,tint=if(DesktopPlayer.shuffle.value) Blue else Muted) }
             IconButton(onClick={ DesktopPlayer.previousTrack() }) { Icon(Icons.Default.SkipPrevious,null,tint=Muted) }
             IconButton(enabled=selectedTrack!=null, onClick={ DesktopPlayer.toggle() }) {
                 Icon(if(DesktopPlayer.playing.value) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled,null,tint=Blue,modifier=Modifier.size(38.dp))
             }
             IconButton(onClick={ DesktopPlayer.nextTrack() }) { Icon(Icons.Default.SkipNext,null,tint=Muted) }
+            IconButton(onClick={ DesktopPlayer.repeat.value = !DesktopPlayer.repeat.value }) { Icon(Icons.Default.Repeat,null,tint=if(DesktopPlayer.repeat.value) Blue else Muted) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.width(230.dp)) {
                 val duration = DesktopPlayer.durationMs.value
