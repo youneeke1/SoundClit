@@ -621,7 +621,7 @@ object Api {
         val session = sessionId
         val path = "$API_BASE/me/likes/tracks?limit=$limit&page=$page&linked_partitioning=true"
         return getReadyJson(path, PagedTracks.serializer(), fresh).also {
-            if (limit == 50 && it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.has_more || !it.next_href.isNullOrBlank(), session)
+            if (limit == 50 && it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.hasMorePages, session)
         }
     }
 
