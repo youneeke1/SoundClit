@@ -128,10 +128,37 @@ object Library {
             page++
             if (page >= 250) throw java.io.IOException("Likes pagination exceeded safety limit")
         }
-        val result = tracks.values.toList()
+        var result = tracks.values.toList()
+        // A broken one-page "complete" response must not replace a much larger local catalog.
+        val knownCount = Likes.urns.size
+        if (allPagesReady && knownCount >= 100 && result.size < knownCount / 2) {
+            val preserved = linkedMapOf<String, Track>()
+            var cachedIndex = 0
+            while (cachedIndex < 250) {
+                val cached = cachedPage(LibraryPages.ListKind.LIKES, cachedIndex) ?: break
+                cached.tracks.forEach { preserved.putIfAbsent(it.urn, it) }
+                if (!cached.more || cached.tracks.isEmpty()) break
+                cachedIndex++
+            }
+            result.forEach { preserved[it.urn] = it }
+            val merged = preserved.values.filter { it.urn in tracks || Likes.isLiked(it.urn) }
+            if (merged.size >= knownCount / 2) {
+                Logs.add("likes", "server returned suspiciously small complete set: ${result.size}; preserving ${merged.size} cached rows")
+                result = merged
+            }
+        }
         if (!allPagesReady) {
-            // Show rows from an initial hydration without replacing the authoritative liked set.
-            val partial = Likes.visible(result)
+            // Partial hydration must never replace a previously known catalog.
+            val preserved = linkedMapOf<String, Track>()
+            var cachedIndex = 0
+            while (cachedIndex < 250) {
+                val cached = cachedPage(LibraryPages.ListKind.LIKES, cachedIndex) ?: break
+                cached.tracks.forEach { preserved.putIfAbsent(it.urn, it) }
+                if (!cached.more || cached.tracks.isEmpty()) break
+                cachedIndex++
+            }
+            result.forEach { preserved[it.urn] = it }
+            val partial = Likes.visible(preserved.values.toList())
             Logs.add("likes", "partial refresh: ${partial.size} available tracks; authoritative snapshot unchanged")
             soundprint = partial.take(300)
             return@withLock partial
