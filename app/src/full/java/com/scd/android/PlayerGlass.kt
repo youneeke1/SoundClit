@@ -343,10 +343,6 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
                 eqOn = Prefs.eqEnabled || SpeedPitch.active,
                 disliked = urn != null && Dislikes.isDisliked(urn),
                 onLyrics = { showLyrics = true },
-                onVisualizer = {
-                    onClose()
-                    nav.push(Screen.WaveS)
-                },
                 onRadio = {
                     val seed = currentTrack() ?: return@BottomDock
                     android.widget.Toast.makeText(context, context.getString(R.string.radio_starting), android.widget.Toast.LENGTH_SHORT).show()
@@ -370,6 +366,11 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
             SheetAction(R.drawable.ic_music, stringResource(R.string.queue)) {
                 showMenu = false
                 showQueue = true
+            }
+            SheetAction(R.drawable.ic_wave, "Visualizer") {
+                showMenu = false
+                onClose()
+                nav.push(Screen.WaveS)
             }
             if (!Prefs.offline) {
                 SheetAction(R.drawable.ic_together, stringResource(R.string.together_title)) {
@@ -593,7 +594,6 @@ private fun BottomDock(
     eqOn: Boolean,
     disliked: Boolean,
     onLyrics: () -> Unit,
-    onVisualizer: () -> Unit,
     onRadio: () -> Unit,
     onEq: () -> Unit,
     onDislike: () -> Unit,
@@ -608,7 +608,6 @@ private fun BottomDock(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DockAction(R.drawable.ic_lyrics, stringResource(R.string.dock_lyrics), enabled = lyrics, onClick = onLyrics)
-        DockAction(R.drawable.ic_wave, stringResource(R.string.tab_wave), onClick = onVisualizer)
         DockAction(R.drawable.ic_mix, stringResource(R.string.dock_radio), active = radioBusy || (NowPlaying.autoContinue && LocalRadio.trackRadioSeed != null), enabled = !radioBusy && !Together.isGuest, onClick = onRadio)
         DockAction(R.drawable.ic_equalizer, stringResource(R.string.equalizer), active = eqOn, onClick = onEq)
         DockAction(
