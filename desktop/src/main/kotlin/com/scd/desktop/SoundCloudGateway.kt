@@ -25,7 +25,7 @@ data class OwnedPlaylist(val urn: String, val title: String, val trackCount: Int
 
 object SoundCloudGateway {
     private const val API = "https://api.scnative.dev"
-    private val API_HOSTS = listOf(API, "https://api.r1.scnative.dev", "https://api.r2.scnative.dev", "https://api.r3.scnative.dev", "https://api.r4.scnative.dev")
+    private val API_HOSTS = listOf(API, "https://api.r1.relay.scnative.dev", "https://api.r2.relay.scnative.dev", "https://api.r3.relay.scnative.dev", "https://api.r4.relay.scnative.dev")
     private val prefs = Preferences.userRoot().node("app/soundclit")
     private val http = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(15))
