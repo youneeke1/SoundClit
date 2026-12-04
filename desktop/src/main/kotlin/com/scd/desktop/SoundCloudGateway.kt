@@ -1,0 +1,137 @@
+package com.scd.desktop
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.*
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.prefs.Preferences
+
+data class MusicItem(
+    val urn: String,
+    val title: String,
+    val artist: String,
+    val durationMs: Long,
+    val artwork: String?,
+    val permalink: String?,
+    val access: String? = null,
+)
+
+data class OwnedPlaylist(val urn: String, val title: String, val trackCount: Int, val sharing: String)
+
+object SoundCloudGateway {
+    private const val API = "https://api.scnative.dev"
+    private val prefs = Preferences.userRoot().node("app/soundclit")
+    private val http = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(15))
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .build()
+    @Volatile private var sessionId: String? = prefs.get("session_id", null)
+
+    fun hasSession() = !sessionId.isNullOrBlank()
+    fun accountLabel() = if (hasSession()) "Connected session" else "Not connected"
+    fun clearSession() { sessionId = null; prefs.remove("session_id") }
+
+    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
+    private suspend fun request(path: String, fresh: Boolean = false): JsonElement = withContext(Dispatchers.IO) {
+        val builder = HttpRequest.newBuilder(URI.create(API + path))
+            .timeout(Duration.ofSeconds(45))
+            .header("Accept", "application/json")
+            .header("User-Agent", "SoundClit-Desktop/0.2")
+            .GET()
+        sessionId?.let { builder.header("x-session-id", it) }
+        if (fresh) builder.header("Cache-Control", "no-cache")
+        val response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
+        if (response.statusCode() !in 200..299) {
+            throw IllegalStateException("SoundClit API HTTP ${response.statusCode()}: ${response.body().take(220)}")
+        }
+        Json.parseToJsonElement(response.body())
+    }
+
+    suspend fun beginLogin(): Pair<String, String> {
+        val json = request("/auth/login", true).jsonObject
+        val url = json["url"]?.jsonPrimitive?.content ?: error("Login URL missing")
+        val id = json["loginRequestId"]?.jsonPrimitive?.content ?: error("Login request ID missing")
+        return url to id
+    }
+
+    suspend fun pollLogin(id: String): String? {
+        val json = request("/auth/login/status?id=${enc(id)}", true).jsonObject
+        val sid = json["sessionId"]?.jsonPrimitive?.contentOrNull
+        if (!sid.isNullOrBlank()) {
+            sessionId = sid
+            prefs.put("session_id", sid)
+            return json["username"]?.jsonPrimitive?.contentOrNull ?: "SoundCloud account"
+        }
+        val state = json["status"]?.jsonPrimitive?.contentOrNull ?: "pending"
+        val error = json["error"]?.jsonPrimitive?.contentOrNull
+        if (state == "error" || !error.isNullOrBlank()) error(error ?: "SoundCloud sign-in failed")
+        return null
+    }
+
+    suspend fun searchTracks(query: String): List<MusicItem> {
+        if (query.isBlank()) return emptyList()
+        val root = request("/tracks?limit=50&page=0&q=${enc(query)}").jsonObject
+        return root["collection"]?.jsonArray?.mapNotNull { parseTrack(it) } ?: emptyList()
+    }
+
+    suspend fun wave(): List<MusicItem> {
+        val root = request("/recommendations/wave?limit=50", true).jsonObject
+        return root["tracks"]?.jsonArray?.mapNotNull { rec ->
+            val obj = rec.jsonObject
+            obj["track"]?.let(::parseTrack) ?: run {
+                val id = obj["id"]?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull
+                if (id != null) runCatching { parseTrack(request("/tracks/${enc(id)}").jsonObject) }.getOrNull() else null
+            }
+        } ?: emptyList()
+    }
+
+    suspend fun myPlaylists(): List<OwnedPlaylist> {
+        check(hasSession()) { "Connect your SoundCloud account first." }
+        val out = LinkedHashMap<String, OwnedPlaylist>()
+        var page = 0
+        var next: String? = null
+        val seen = HashSet<String>()
+        repeat(100) {
+            val root = if (next == null) request("/me/playlists?show_tracks=false&linked_partitioning=true&limit=50&page=$page", true)
+                else {
+                    val path = next!!.removePrefix(API)
+                    require(path.startsWith("/me/playlists") || path.startsWith("/playlists")) { "Unexpected playlist cursor" }
+                    request(path, true)
+                }
+            val obj = root.jsonObject
+            obj["collection"]?.jsonArray?.forEach { el ->
+                val p = el.jsonObject
+                val urn = p["urn"]?.jsonPrimitive?.contentOrNull ?: return@forEach
+                out[urn] = OwnedPlaylist(
+                    urn,
+                    p["title"]?.jsonPrimitive?.contentOrNull ?: "Untitled playlist",
+                    p["track_count"]?.jsonPrimitive?.intOrNull ?: p["tracks"]?.jsonArray?.size ?: 0,
+                    p["sharing"]?.jsonPrimitive?.contentOrNull ?: "unknown"
+                )
+            }
+            next = obj["next_href"]?.jsonPrimitive?.contentOrNull
+            if (next.isNullOrBlank() || !seen.add(next!!)) return out.values.toList()
+            page++
+        }
+        return out.values.toList()
+    }
+
+    private fun parseTrack(el: JsonElement): MusicItem? = runCatching {
+        val o = el.jsonObject
+        val user = o["user"]?.jsonObject
+        MusicItem(
+            urn = o["urn"]?.jsonPrimitive?.content ?: return null,
+            title = o["title"]?.jsonPrimitive?.contentOrNull ?: "Untitled",
+            artist = user?.get("username")?.jsonPrimitive?.contentOrNull ?: "Unknown artist",
+            durationMs = o["full_duration"]?.jsonPrimitive?.longOrNull ?: o["duration"]?.jsonPrimitive?.longOrNull ?: 0L,
+            artwork = o["artwork_url"]?.jsonPrimitive?.contentOrNull,
+            permalink = o["permalink_url"]?.jsonPrimitive?.contentOrNull,
+            access = o["access"]?.jsonPrimitive?.contentOrNull
+        )
+    }.getOrNull()
+}
