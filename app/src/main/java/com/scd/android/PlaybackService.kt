@@ -452,8 +452,41 @@ class PlaybackService : MediaLibraryService() {
         trackerJob?.cancel()
         trackerJob = scope.launch(Dispatchers.Main) {
             var lastSave = android.os.SystemClock.elapsedRealtime()
+            var lastTick = lastSave
+            var localUrn: String? = null
+            var localItem: MediaItem? = null
+            var localSessionMs = 0L
+            var localSavedMs = 0L
+            var localPlayCounted = false
             while (true) {
-                val urn = player.currentMediaItem?.mediaId
+                val now = android.os.SystemClock.elapsedRealtime()
+                val item = player.currentMediaItem
+                val urn = item?.mediaId
+                if (urn != localUrn) {
+                    localUrn?.let {
+                        val pending = localSessionMs - localSavedMs
+                        if (pending > 0L) LocalListeningStats.record(applicationContext, localItem, pending)
+                    }
+                    localUrn = urn
+                    localItem = item
+                    localSessionMs = 0L
+                    localSavedMs = 0L
+                    localPlayCounted = false
+                }
+                val elapsed = (now - lastTick).coerceIn(0L, 3_000L)
+                lastTick = now
+                if (player.isPlaying && item != null && item.mediaId.isNotBlank()) {
+                    localSessionMs += elapsed
+                    if (!localPlayCounted && localSessionMs >= 30_000L) {
+                        LocalListeningStats.record(applicationContext, item, 0L, completedPlay = true)
+                        localPlayCounted = true
+                    }
+                    if (localSessionMs - localSavedMs >= 10_000L) {
+                        val delta = localSessionMs - localSavedMs
+                        LocalListeningStats.record(applicationContext, item, delta)
+                        localSavedMs = localSessionMs
+                    }
+                }
                 if (urn != null && urn == evUrn) {
                     evPos = player.currentPosition
                     evDur = player.duration.coerceAtLeast(0L)
@@ -461,7 +494,6 @@ class PlaybackService : MediaLibraryService() {
                     evUrn = urn
                 }
                 PlayerWidgets.updateProgress(this@PlaybackService, player)
-                val now = android.os.SystemClock.elapsedRealtime()
                 if (now - lastSave >= 10_000L) {
                     PlaybackResumption.save(applicationContext, player, queueChanged = false)
                     lastSave = now

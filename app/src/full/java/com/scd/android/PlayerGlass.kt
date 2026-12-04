@@ -311,19 +311,22 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
-            PlayerChips(urn, currentTrack(), offlineQuality, onDownload = { currentTrack()?.let { Downloads.enqueue(context, listOf(it)) } })
-            Spacer(Modifier.height(14.dp))
-
-            val samples = rememberWaveSamples(urn, NowPlaying.waveformUrl ?: fullTrack?.waveform_url, 72)
+            Spacer(Modifier.height(22.dp))
+            Text(
+                "DRAG THE WAVEFORM TO SEEK",
+                style = GlassType.eyebrow.copy(fontSize = 9.sp, letterSpacing = 1.5.sp),
+                color = p.text3,
+                modifier = Modifier.padding(bottom = 7.dp),
+            )
+            val samples = rememberWaveSamples(urn, NowPlaying.waveformUrl ?: fullTrack?.waveform_url, 96)
             Waveform(
                 samples = samples,
                 progress = {
                     val d = effectiveDuration()
                     if (d > 0) NowPlaying.position.toFloat() / d else 0f
                 },
-                height = 52.dp,
-                reflection = fx.reflection,
+                height = 68.dp,
+                reflection = false,
                 onSeek = if (Together.isGuest) null else { f -> seekFraction(f) },
             )
             TimeRow(apiDuration, immersive)

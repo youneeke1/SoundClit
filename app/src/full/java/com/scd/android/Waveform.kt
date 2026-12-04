@@ -83,7 +83,12 @@ fun Waveform(
                                     drag = -1f
                                 },
                                 onDragCancel = { drag = -1f },
-                                onHorizontalDrag = { change, _ -> drag = (change.position.x / size.width).coerceIn(0f, 1f) },
+                                onHorizontalDrag = { change, _ ->
+                                    val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                                    drag = fraction
+                                    // Scrub continuously while the finger moves, like SoundCloud's waveform.
+                                    seek?.invoke(fraction)
+                                },
                             )
                         }
                 } else Modifier,
@@ -101,6 +106,19 @@ fun Waveform(
                 }
                 clipRect(right = cut) {
                     bars(samples, p.accent, barsH, gap, false, if (p.gradient) Brush.horizontalGradient(listOf(p.accent, p.accent2), endX = size.width) else null)
+                }
+                if (drag >= 0f) {
+                    drawLine(
+                        color = p.accent2,
+                        start = Offset(cut, 0f),
+                        end = Offset(cut, barsH),
+                        strokeWidth = 2.dp.toPx(),
+                    )
+                    drawCircle(
+                        color = p.accent2,
+                        radius = 3.dp.toPx(),
+                        center = Offset(cut, barsH / 2f),
+                    )
                 }
                 if (reflection) {
                     val fade = Brush.verticalGradient(listOf(muted.copy(alpha = 0.22f), Color.Transparent), startY = barsH, endY = size.height)
