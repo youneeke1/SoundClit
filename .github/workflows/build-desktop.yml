@@ -1,0 +1,51 @@
+name: Build SoundClit Desktop
+
+on:
+  push:
+    branches: [desktop-windows-port]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/build-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Compile and create native Windows app
+        working-directory: desktop
+        run: gradle --no-daemon --stacktrace createDistributable
+      - name: Verify EXE launcher
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path "desktop/build/compose/binaries/main/app" -Filter "*.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Windows EXE launcher was not produced" }
+          if ($exe.Length -lt 100000) { throw "EXE launcher is unexpectedly small" }
+          Write-Host "Verified $($exe.FullName) ($($exe.Length) bytes)"
+      - name: Package portable desktop app
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "desktop/build/compose/binaries/main/app/*" -DestinationPath "SoundClit-Desktop-Windows-x64.zip" -Force
+          if ((Get-Item "SoundClit-Desktop-Windows-x64.zip").Length -lt 1000000) { throw "Distribution archive is unexpectedly small" }
+      - name: Upload Windows desktop build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoundClit-Desktop-Windows-x64
+          path: SoundClit-Desktop-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
