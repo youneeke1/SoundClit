@@ -8,8 +8,12 @@ import javafx.scene.media.Media
 import javafx.scene.media.MediaPlayer
 import javafx.scene.media.MediaPlayer.Status
 import androidx.compose.runtime.mutableStateOf
+import java.util.Base64
+import java.util.prefs.Preferences
 
 object DesktopPlayer {
+    private val prefs = Preferences.userRoot().node("app/soundclit/player")
+    val history = mutableStateOf(readHistory())
     val queue = mutableStateOf<List<MusicItem>>(emptyList())
     val index = mutableStateOf(-1)
     val playing = mutableStateOf(false)
@@ -18,6 +22,25 @@ object DesktopPlayer {
     val positionMs = mutableStateOf(0L)
     val durationMs = mutableStateOf(0L)
     val error = mutableStateOf<String?>(null)
+
+    private fun readHistory(): List<MusicItem> = prefs.get("history", "").lineSequence()
+        .filter { it.isNotBlank() }
+        .mapNotNull { line ->
+            runCatching {
+                val fields = line.split('|')
+                fun decode(i: Int) = String(Base64.getUrlDecoder().decode(fields[i]), Charsets.UTF_8)
+                MusicItem(decode(0), decode(1), decode(2), fields[3].toLong(), decode(4).ifBlank { null }, decode(5).ifBlank { null })
+            }.getOrNull()
+        }.toList()
+
+    private fun record(track: MusicItem) {
+        val updated = (listOf(track) + history.value.filterNot { it.urn == track.urn }).take(100)
+        history.value = updated
+        prefs.put("history", updated.joinToString("\\n") { item ->
+            fun encode(value: String?) = Base64.getUrlEncoder().withoutPadding().encodeToString((value ?: "").toByteArray(Charsets.UTF_8))
+            listOf(encode(item.urn), encode(item.title), encode(item.artist), item.durationMs.toString(), encode(item.artwork), encode(item.permalink)).joinToString("|")
+        })
+    }
 
     private var player: MediaPlayer? = null
     private var ticker: Timeline? = null
@@ -34,6 +57,7 @@ object DesktopPlayer {
     }
 
     fun playUrl(url: String, track: MusicItem) {
+        record(track)
         Platform.runLater {
             runCatching {
                 player?.stop()
