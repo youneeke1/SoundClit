@@ -13,6 +13,10 @@ dependencies {
     implementation(compose.materialIconsExtended)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    // JavaFX Media supplies native Windows audio decoding for SoundCloud progressive streams.
+    implementation("org.openjfx:javafx-base:21.0.2:win")
+    implementation("org.openjfx:javafx-graphics:21.0.2:win")
+    implementation("org.openjfx:javafx-media:21.0.2:win")
 }
 compose.desktop {
     application {
