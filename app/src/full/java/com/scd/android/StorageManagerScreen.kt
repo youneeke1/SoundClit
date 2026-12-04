@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.io.File
@@ -31,8 +33,12 @@ private data class StoredTrack(val track: Track, val file: File) {
 @Composable
 fun StorageManagerScreen() {
     val nav = LocalNav.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val saved = Downloads.downloaded
+    val queuedIds = Downloads.queued
+    val queuedTracks = remember(queuedIds) { Downloads.queuedTracks }
+    var organizeByArtist by remember { mutableStateOf(Downloads.organizeByArtist) }
     val stored = remember(saved) {
         Downloads.tracks().mapNotNull { track ->
             Downloads.localFile(track.urn)?.takeIf { it.isFile }?.let { StoredTrack(track, it) }
@@ -53,6 +59,52 @@ fun StorageManagerScreen() {
                 Text("Downloaded music", style = GlassType.section, color = LocalGlass.current.text)
                 Text("${stored.size} tracks · ${formatStorageBytes(total)}", style = GlassType.body, color = LocalGlass.current.text2)
                 Text("Files are stored in the app's download location. Removing a track here deletes its downloaded copy, not the SoundCloud like.", style = GlassType.small, color = LocalGlass.current.text3, modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Organize downloads by artist", style = GlassType.rowTitle, color = LocalGlass.current.text)
+                        Text("New downloads go into an artist folder. Existing files are reorganized automatically.", style = GlassType.small, color = LocalGlass.current.text2)
+                    }
+                    Switch(checked = organizeByArtist, onCheckedChange = {
+                        organizeByArtist = it
+                        Downloads.setOrganizeByArtist(it)
+                    })
+                }
+                Downloads.moveProgress?.let { progress ->
+                    Text(
+                        if (progress.running) "Organizing files: ${progress.done}/${progress.total}" else "Organized ${progress.moved} of ${progress.total} files",
+                        style = GlassType.small,
+                        color = LocalGlass.current.text2,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+        }
+        if (queuedIds.isNotEmpty() || Downloads.inProgress.isNotEmpty()) {
+            item(key = "storage:queue") {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Download queue", style = GlassType.section, color = LocalGlass.current.text)
+                            Text("${queuedIds.size} waiting · ${Downloads.inProgress.size} downloading", style = GlassType.small, color = LocalGlass.current.text2)
+                        }
+                        GlassChip(if (Downloads.queuePaused) "Resume" else "Pause", onClick = {
+                            if (Downloads.queuePaused) Downloads.resumeQueue() else Downloads.pauseQueue()
+                        })
+                        Spacer(Modifier.size(6.dp))
+                        GlassChip("Cancel all", onClick = { Downloads.cancelAll(context) })
+                    }
+                }
+            }
+            items(queuedTracks, key = { "download-queue:" + it.urn }) { track ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(track.title, style = GlassType.body, color = LocalGlass.current.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(track.user?.username.orEmpty(), style = GlassType.small, color = LocalGlass.current.text3)
+                    }
+                    IconOrb(R.drawable.ic_clear, "Remove from queue", size = 38.dp, iconSize = 16.dp) {
+                        Downloads.cancelQueued(track.urn)
+                    }
+                }
             }
         }
         if (stored.isEmpty()) {
