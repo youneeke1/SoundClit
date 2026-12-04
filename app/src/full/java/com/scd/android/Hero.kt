@@ -120,7 +120,7 @@ fun HeroPanel(
 ) {
     val p = LocalGlass.current
     val tint = glow ?: p.accent
-    val panelShape = RoundedCornerShape(topStart = 30.dp, topEnd = 22.dp, bottomEnd = 30.dp, bottomStart = 18.dp)
+    val panelShape = RoundedCornerShape(28.dp)
     Box(
         modifier
             .padding(horizontal = 14.dp)
@@ -136,6 +136,7 @@ fun HeroPanel(
                 )
             }
             .glass(panelShape, p, shadow = shadow, tint = tint.copy(alpha = tint.alpha * 0.10f))
+            .border(0.8.dp, Brush.linearGradient(listOf(p.borderHi.copy(alpha = 0.82f), p.border.copy(alpha = 0.35f), p.accent.copy(alpha = 0.16f))), panelShape)
             .padding(18.dp),
     ) {
         content()
