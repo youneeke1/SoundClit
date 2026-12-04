@@ -113,7 +113,7 @@ object Library {
         val sid = Api.sessionId ?: return null
         val previous = Api.cachedLibraryPage(kind, page, sid) ?: return null
         if (sid != Api.sessionId) return null
-        LibraryPages.save(kind, page, previous.tracks, previous.more, sid)
+        LibraryPages.save(kind, page, previous.tracks, previous.more, sid, previous.nextHref)
         return previous
     }
 
