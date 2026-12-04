@@ -566,7 +566,7 @@ object Api {
         if (!::http.isInitialized || sid != sessionId) return@withContext null
         val likes = kind == LibraryPages.ListKind.LIKES
         val offset = page * 50
-        val path = if (likes) "/me/likes/tracks?limit=50&page=$page" else "/history?limit=50&offset=$offset"
+        val path = if (likes) "/me/likes/tracks?limit=50&page=$page&linked_partitioning=true" else "/history?limit=50&offset=$offset"
         for (host in Endpoints.hostsFor(path)) {
             try {
                 val request = Request.Builder().url(host + path).header("x-session-id", sid).cacheControl(CacheControl.FORCE_CACHE).build()
