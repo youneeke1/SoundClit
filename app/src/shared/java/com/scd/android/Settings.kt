@@ -1,5 +1,7 @@
 package com.scd.android
 
+import java.io.File
+
 import android.app.ActivityOptions
 import android.companion.CompanionDeviceManager
 import android.os.Build
