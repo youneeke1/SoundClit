@@ -118,7 +118,10 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
         MeTab.Playlists -> emptyList()
         else -> {
             val rows = if (pager.hasMore || (pager.loading && pager.items.isEmpty())) (pager.items + cachedRows).distinctBy { it.urn } else pager.items
-            if (tab == MeTab.Likes) Likes.visible(rows) else rows
+            // Пустой pager (первый запуск, возврат на вкладку) не должен показывать скелетоны,
+            // если библиотека уже загружалась в этой сессии.
+            val filled = if (tab == MeTab.Likes && rows.isEmpty()) Library.displayLikes() else rows
+            if (tab == MeTab.Likes) Likes.visible(filled) else filled
         }
     }
 

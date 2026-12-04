@@ -21,6 +21,13 @@ object Library {
         it.session == Api.sessionId && it.savedAt.elapsedNow().inWholeSeconds < 15
     }?.let { Likes.visible(it.tracks) }
 
+    /**
+     * Последняя загруженная библиотека без ограничения по возрасту: экран «Мне»
+     * уничтожается при уходе с вкладки, и без этого списка новый pager показывал
+     * скелетоны и грузил лайки заново при каждом возвращении.
+     */
+    internal fun displayLikes(): List<Track> = likedSnapshot?.takeIf { it.session == Api.sessionId }?.tracks.orEmpty()
+
     fun reset() {
         likedSnapshot = null
         likedPlaylists = emptyList()

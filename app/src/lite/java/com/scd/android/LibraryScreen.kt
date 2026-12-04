@@ -1032,7 +1032,12 @@ private fun LibTracks(
             }
             sorting.loadMetadata(items, mode)
         }
-        val rows = if ((hasMore || (loading && items.isEmpty())) && cachedRows.isNotEmpty()) (items + cachedRows).distinctBy { it.urn } else items
+        val fallback = if (likes && items.isEmpty()) Library.displayLikes() else emptyList()
+        val rows = if ((hasMore || (loading && items.isEmpty())) && (cachedRows.isNotEmpty() || fallback.isNotEmpty())) {
+            (items + cachedRows + fallback).distinctBy { it.urn }
+        } else {
+            items.ifEmpty { fallback }
+        }
         val shown = arranged((if (likes) Likes.visible(rows) else rows).filter(visible))
         val trailing: (@Composable (Track) -> Unit)? = when {
             rowTrailing != null -> rowTrailing
