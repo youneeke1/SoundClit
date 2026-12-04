@@ -942,6 +942,7 @@ object Downloads {
             .build()
 
     fun cancelAll(context: Context) {
+        queuePaused = false
         jobQueue.clear()
         queued = emptySet()
         activeLists = emptySet()
