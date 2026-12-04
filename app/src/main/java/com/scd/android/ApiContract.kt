@@ -50,12 +50,10 @@ internal object ApiContract {
         val terminalError = error == "auth_required" || error == "not_found" || error == "forbidden"
         if (!terminalError && state.snapshotReady) return null
 
-        // First hydration rows are useful to show, but cannot replace the local snapshot.
-        // An older completed empty snapshot remains a valid fallback during refresh.
-        if (error == null && (
-                (collection.isNotEmpty() && state.lastCompletedAt == null) ||
-                (collection.isEmpty() && state.lastCompletedAt != null)
-            )) return null
+        // Any returned rows are useful immediately, even during a refresh.
+        // Callers still use snapshotReady to avoid treating partial rows as authoritative.
+        // An older completed empty snapshot also remains a valid fallback during refresh.
+        if (error == null && (collection.isNotEmpty() || state.lastCompletedAt != null)) return null
 
         val code = when (error) {
             "auth_required" -> "soundcloud_reauthorization_required"
