@@ -577,7 +577,7 @@ object Api {
                 if (sid != sessionId) return@withContext null
                 if (likes) {
                     val batch = json.decodeFromString(PagedTracks.serializer(), text)
-                    if (batch.snapshotReady) return@withContext LibraryPages.Page(batch.collection, batch.has_more)
+                    if (batch.snapshotReady) return@withContext LibraryPages.Page(batch.collection, batch.hasMorePages, batch.next_href)
                 } else {
                     val batch = json.decodeFromString(HistoryPage.serializer(), text)
                     return@withContext LibraryPages.Page(batch.collection.map { it.toTrack() }, offset + batch.collection.size < batch.total)
