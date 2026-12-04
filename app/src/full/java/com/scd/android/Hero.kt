@@ -170,12 +170,12 @@ fun AuraRing(spinning: Boolean, colors: List<Color>, corner: Dp, modifier: Modif
 @Composable
 fun SegmentDock(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalGlass.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(18.dp)
     BoxWithConstraints(
         modifier
             .padding(horizontal = 14.dp)
             .fillMaxWidth()
-            .height(52.dp)
+            .height(48.dp)
             .glass(shape, p, shadow = 0.dp)
             .padding(5.dp),
     ) {
@@ -186,7 +186,7 @@ fun SegmentDock(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, mo
                 .offset(x = x)
                 .width(w)
                 .fillMaxHeight()
-                .softShadow(RoundedCornerShape(17.dp), 10.dp, p.accent.copy(alpha = 0.45f))
+                .softShadow(RoundedCornerShape(15.dp), 10.dp, p.accent.copy(alpha = 0.45f))
                 .clip(RoundedCornerShape(17.dp))
                 .background(Brush.verticalGradient(listOf(p.glowStrong, p.glow.copy(alpha = 0.05f))))
                 .border(0.75.dp, p.accent.copy(alpha = 0.45f), RoundedCornerShape(17.dp)),
