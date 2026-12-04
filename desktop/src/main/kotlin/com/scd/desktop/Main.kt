@@ -114,7 +114,8 @@ private fun DesktopShell() {
             dismissButton={TextButton(onClick={showCreatePlaylist=false}){Text("Cancel")}}
         )
     }
-    Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF08131D), Color(0xFF102A39), Color(0xFF101B2A))))) {
+    Column(Modifier.fillMaxSize()) {
+    Row(Modifier.weight(1f).fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF08131D), Color(0xFF102A39), Color(0xFF101B2A))))) {
         Column(Modifier.width(224.dp).fillMaxHeight().background(Color(0xAA0B1823)).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(38.dp).background(Blue.copy(alpha=.18f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
@@ -331,6 +332,7 @@ private fun DesktopShell() {
             Icon(Icons.Default.VolumeUp,null,tint=Muted,modifier=Modifier.size(17.dp))
             Slider(value=DesktopPlayer.volume.value,onValueChange={DesktopPlayer.setVolume(it)},modifier=Modifier.width(105.dp))
         }
+    }
     }
 }
 
