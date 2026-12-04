@@ -176,7 +176,7 @@ val LocalFx = staticCompositionLocalOf { Fx(FxMode.Light) }
 
 @Composable
 fun glassIsDark(): Boolean = when (Prefs.theme) {
-    "dark" -> true
+    "dark", "burgundy" -> true
     "light" -> false
     else -> isSystemInDarkTheme()
 }
@@ -213,13 +213,25 @@ object GlassType {
 @Composable
 fun GlassTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
+    val burgundy = Prefs.theme == "burgundy"
     val dark = glassIsDark()
-    val accent = Color(Prefs.accent)
-    val accent2: Color? = Color(0xFF00BFA5)
+    val accent = if (burgundy) Color(0xFFC45B7A) else Color(Prefs.accent)
+    val accent2: Color? = if (burgundy) Color(0xFFF3A6B8) else Color(0xFF00BFA5)
     val textColor = Prefs.textColor.takeIf { it != 0 }?.let { Color(it) }
     val bgKey = Prefs.bgColor1 to Prefs.bgColor2
-    val palette = remember(dark, accent, accent2, textColor, bgKey) {
-        glassPalette(dark, accent, accent2, textColor, customBackground(dark))
+    val palette = remember(dark, burgundy, accent, accent2, textColor, bgKey) {
+        val custom = customBackground(dark)
+        val background = custom ?: if (burgundy) listOf(Color(0xFF24111D), Color(0xFF4B2034), Color(0xFF301525)) else null
+        val base = glassPalette(dark, accent, accent2, textColor, background)
+        if (burgundy) base.copy(
+            fillTop = Color(0xFFFFD8E4).copy(alpha = 0.15f),
+            fillMid = Color(0xFFB65A78).copy(alpha = 0.075f),
+            fillBottom = Color(0xFF5B1D36).copy(alpha = 0.20f),
+            border = Color(0xFFFFB7C8).copy(alpha = 0.24f),
+            borderHi = Color(0xFFFFE6EC).copy(alpha = 0.38f),
+            sheen = Color(0xFFFFE6EC).copy(alpha = 0.72f),
+            scrim = Color(0xF02B101C),
+        ) else base
     }
     val fx = remember(Prefs.effects) { Fx(resolveFxMode(context)) }
     val base = if (dark) darkColorScheme() else lightColorScheme()
@@ -230,8 +242,8 @@ fun GlassTheme(content: @Composable () -> Unit) {
         background = palette.bg,
         primaryContainer = palette.glowStrong,
         onPrimaryContainer = palette.text,
-        surface = if (dark) Color(0xFF121216) else Color(0xFFFAFAFC),
-        surfaceVariant = if (dark) Color(0xFF1C1C22) else Color(0xFFE9E9EF),
+        surface = when { burgundy -> Color(0xFF321827); dark -> Color(0xFF123044); else -> Color(0xFFF4FCFF) },
+        surfaceVariant = when { burgundy -> Color(0xFF4A2537); dark -> Color(0xFF1A4052); else -> Color(0xFFDDF2F7) },
         onBackground = palette.text,
         onSurface = palette.text,
         onSurfaceVariant = palette.text2,
