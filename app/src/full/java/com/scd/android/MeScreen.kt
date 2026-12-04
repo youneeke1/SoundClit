@@ -43,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 
@@ -312,7 +313,7 @@ private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPla
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(28.dp))
-            .background(Brush.linearGradient(listOf(p.fillTop, p.fillLow, p.fillMid)))
+            .background(Brush.linearGradient(listOf(p.fillTop, p.fillMid, p.fillMid)))
             .border(1.dp, p.borderHi, RoundedCornerShape(28.dp))
             .padding(16.dp),
     ) {
