@@ -13,7 +13,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.scd.android"
+        applicationId = "app.soundclit.android"
         minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode
@@ -114,7 +114,7 @@ kotlin {
 }
 
 base {
-    archivesName = "SoundCloud-Android-$appVersionName"
+    archivesName = "SoundClit-$appVersionName"
 }
 
 tasks.register("printVersionName") {
