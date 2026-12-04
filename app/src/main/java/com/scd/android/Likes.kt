@@ -60,7 +60,7 @@ object Likes {
         // каждого лайка перестраивалась и выглядела как заново загруженная.
         val present = tracks.map { it.urn }.toHashSet()
         val added = edits.values.toList().asReversed()
-            .filter { it.liked && it.urn !in present }
+            .filter { it.liked && it.track.urn !in present }
             .map { it.track }
         return (added + tracks)
             .filter { edits[it.urn]?.liked != false }.distinctBy { it.urn }
