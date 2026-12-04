@@ -145,6 +145,10 @@ class ApiContractTest {
         assertEquals(50, page.page_size)
         assertTrue(page.has_more)
         assertEquals("", page.collection.single().title)
+        val cursorPage = json.decodeFromString(PagedTracks.serializer(), """{"collection":[{"id":43,"urn":"soundcloud:tracks:43"}],"next_href":"https://api.soundcloud.com/me/likes/tracks?cursor=abc"}""")
+        assertTrue(cursorPage.hasMorePages)
+        assertEquals("https://api.soundcloud.com/me/likes/tracks?cursor=abc", cursorPage.next_href)
+        assertTrue(PagedTracks(collection = emptyList()).complete)
         val album = json.decodeFromString(CatalogAlbum.serializer(), """{"id":"album-id","title":"Album","type":"ep","release_year":2026,"tracks":[],"artists":[]}""")
         assertEquals("ep", album.type)
     }
