@@ -78,12 +78,12 @@ object Library {
             var page = 0
             var cursor: String? = null
             while (sampled.size < 300 && page < 6 && session == Api.sessionId) {
-                val batch = runCatching {
+                val batch = try {
                     cursor?.let { Api.likedTracksNext(it, page, fresh = true) }
                         ?: Api.likedTracks(page, fresh = true)
-                }.getOrElse {
-                    if (it is kotlinx.coroutines.CancellationException) throw it
-                    Logs.add("likes", "soundprint sample stopped at page=$page: ${it.message?.take(100)}")
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    Logs.add("likes", "soundprint sample stopped at page=$page: ${e.message?.take(100)}")
                     break
                 }
                 batch.collection.forEach { sampled.putIfAbsent(it.urn, it) }
