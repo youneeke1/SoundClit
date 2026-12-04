@@ -139,7 +139,7 @@ private fun SearchHead(onSubmit: () -> Unit) {
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = 14.dp, bottom = 10.dp),
     ) {
-        Eyebrow(stringResource(R.string.search_lens), Modifier.padding(horizontal = 20.dp), color = p.text3)
+        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {\n            Box(Modifier.size(7.dp).clip(CircleShape).background(p.accent))\n            Spacer(Modifier.width(8.dp))\n            Eyebrow(stringResource(R.string.search_lens), color = p.text3)\n        }
         Spacer(Modifier.height(8.dp))
         GradientText(
             stringResource(R.string.search_title),
@@ -159,13 +159,13 @@ private fun SearchHead(onSubmit: () -> Unit) {
 @Composable
 private fun SearchField(onSubmit: () -> Unit) {
     val p = LocalGlass.current
-    val shape = RoundedCornerShape(19.dp)
+    val shape = RoundedCornerShape(22.dp)
     Row(
         Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .height(54.dp)
-            .glass(shape, p, shadow = 10.dp)
+            .height(58.dp)
+            .glass(shape, p, shadow = 12.dp)
             .padding(start = 16.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

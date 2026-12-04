@@ -182,7 +182,7 @@ fun GlassSettingsSkin(content: @Composable () -> Unit) {
 
 @Composable
 private fun SettingsGlassPanel(content: @Composable () -> Unit) {
-    SettingsCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 10.dp)) { content() }
+    SettingsCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp)) { content() }
 }
 
 @Composable

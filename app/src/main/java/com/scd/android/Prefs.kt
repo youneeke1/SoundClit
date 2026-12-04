@@ -8,10 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 object AccentPalette {
-    val DEFAULT = 0xFF078FD0.toInt()
+    val DEFAULT = 0xFF00BFA5.toInt()
     val colors = listOf(
-        0xFF078FD0.toInt(),
         0xFF00BFA5.toInt(),
+        0xFF078FD0.toInt(),
         0xFF36B6E8.toInt(),
         0xFF4CAF8A.toInt(),
         0xFF5278D8.toInt(),
