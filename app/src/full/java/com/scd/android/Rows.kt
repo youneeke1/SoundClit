@@ -77,7 +77,7 @@ fun GlassTrackRow(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (current) p.accent.copy(alpha = if (p.dark) 0.13f else 0.09f) else p.fillLow.copy(alpha = 0.42f))
+            .background(if (current) p.accent.copy(alpha = if (p.dark) 0.13f else 0.09f) else p.fillMid.copy(alpha = 0.42f))
             .border(if (current) 1.dp else 0.6.dp, if (current) p.accent.copy(alpha = 0.48f) else p.border.copy(alpha = 0.55f), shape)
             .combinedClickable(onClick = { if (!locked) onClick() }, onLongClick = { menu = true })
             .padding(start = 8.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
