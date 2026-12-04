@@ -365,6 +365,8 @@ private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPla
             Row(verticalAlignment = Alignment.CenterVertically) {
                 WhiteButton(stringResource(R.string.play_your_sound), R.drawable.ic_play, Modifier.weight(1f), onClick = onPlay)
                 Spacer(Modifier.width(10.dp))
+                IconOrb(R.drawable.ic_download, "Storage manager", size = 48.dp) { nav.push(Screen.StorageS) }
+                Spacer(Modifier.width(8.dp))
                 if (!guest && !Prefs.offline) {
                     IconOrb(R.drawable.ic_stats, stringResource(R.string.stats_title), size = 48.dp) { nav.push(Screen.StatsS) }
                     Spacer(Modifier.width(8.dp))
