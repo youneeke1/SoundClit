@@ -104,6 +104,32 @@ object SoundCloudGateway {
         return ids.mapNotNull { byId[it] }.distinctBy { it.urn }
     }
 
+    suspend fun resolvePlayableUrl(track: MusicItem): String {
+        val id = enc(track.urn)
+        val sid = sessionId
+        val url = "https://stream.scnative.dev/download/$id" + (sid?.let { "?session_id=${enc(it)}" } ?: "")
+        val builder = HttpRequest.newBuilder(URI.create(url))
+            .timeout(Duration.ofSeconds(45))
+            .header("Accept", "application/json")
+            .header("User-Agent", "SoundClit-Desktop/0.2")
+            .GET()
+        sid?.let { builder.header("x-session-id", it) }
+        val response = withContext(Dispatchers.IO) { http.send(builder.build(), HttpResponse.BodyHandlers.ofString()) }
+        if (response.statusCode() !in 200..299) {
+            throw IllegalStateException("Stream resolver HTTP ${response.statusCode()}: ${response.body().take(180)}")
+        }
+        val candidates = Json.parseToJsonElement(response.body()).jsonObject["candidates"]?.jsonArray.orEmpty()
+        val progressive = candidates.mapNotNull { element ->
+            val candidate = element.jsonObject
+            val kind = candidate["kind"]?.jsonPrimitive?.contentOrNull
+            val quality = candidate["quality"]?.jsonPrimitive?.contentOrNull
+            val stream = candidate["url"]?.jsonPrimitive?.contentOrNull
+            if (kind == "progressive" && !stream.isNullOrBlank() && quality != "lq") stream else null
+        }
+        return progressive.firstOrNull()
+            ?: throw IllegalStateException("No supported progressive audio stream is available for this track.")
+    }
+
     suspend fun likedTracks(): List<MusicItem> {
         check(hasSession()) { "Connect your SoundCloud account first." }
         val root = request("/me/likes/tracks?limit=50&page=0&linked_partitioning=true", true).jsonObject
