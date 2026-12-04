@@ -153,15 +153,17 @@ object SoundCloudGateway {
 
     suspend fun likedTracks(): List<MusicItem> {
         check(hasSession()) { "Connect your SoundCloud account first." }
-        val root = request("/me/likes/tracks?limit=50&page=0&linked_partitioning=true", true).jsonObject
-        return root["collection"]?.jsonArray?.mapNotNull(::parseTrack) ?: emptyList()
+        return collectPagedTracks("/me/likes/tracks?limit=50&page=0&linked_partitioning=true") {
+            it == "/me/likes/tracks" || (it.startsWith("/users/") && it.endsWith("/likes/tracks"))
+        }
     }
 
     suspend fun playlistTracks(urn: String): List<MusicItem> {
         check(hasSession()) { "Connect your SoundCloud account first." }
-        val root = request("/playlists/${enc(urn)}/tracks?limit=50&page=0", true).jsonObject
-        return root["collection"]?.jsonArray?.mapNotNull(::parseTrack) ?: emptyList()
+        val route = "/playlists/${enc(urn)}/tracks"
+        return collectPagedTracks("$route?limit=50&page=0") { it == route }
     }
+
 
     suspend fun myPlaylists(): List<OwnedPlaylist> {
         check(hasSession()) { "Connect your SoundCloud account first." }
