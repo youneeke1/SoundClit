@@ -45,8 +45,14 @@ object Api {
     var sessionId: String? = null
         private set
 
+    private const val PREFS = "scd"
+    private const val KEY_SESSION = "session_id"
+
+    private fun sessionPrefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
     fun loadSession(context: Context) {
-        sessionId = SessionVault.load(context)
+        sessionId = SecurePrefs.load(sessionPrefs(context), KEY_SESSION)
     }
 
     fun storeSession(context: Context, id: String?) {
@@ -56,7 +62,7 @@ object Api {
             PlaybackResumption.clear(context)
             Likes.reset()
         }
-        SessionVault.store(context, id)
+        SecurePrefs.store(sessionPrefs(context), KEY_SESSION, id)
         if (id == null && ::http.isInitialized) {
             runCatching { http.cache?.evictAll() }
         }

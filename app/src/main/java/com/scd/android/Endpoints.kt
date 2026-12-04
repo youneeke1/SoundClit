@@ -81,10 +81,14 @@ object Endpoints {
 
     val starApiActive: Boolean get() = Prefs.star && Prefs.apiStar
 
-    fun serviceHosts(service: String): List<String> =
-        if (relayMode in ProRelay.nodes) listOf("https://$service.scnative.dev") else (listOf(activeNode) + relayNodes).distinct().filter { it.matches(Regex("r\\d{1,2}")) }
+    fun serviceHosts(service: String): List<String> = when {
+        // Прямой режим обслуживается зоной origin, а не релеями.
+        relayMode == DIRECT -> listOf("https://$service.$ORIGIN_ZONE")
+        relayMode in ProRelay.nodes -> listOf("https://$service.scnative.dev")
+        else -> (listOf(activeNode) + relayNodes).distinct().filter { it.matches(Regex("r\\d{1,2}")) }
             .map { "https://$service.$it.$RELAY_ZONE" }
             .ifEmpty { DEFAULT_RELAYS.map { "https://$service.$it.$RELAY_ZONE" } }
+    }
 
     fun isStarApi(base: String): Boolean = base.startsWith("https://api-star.")
 

@@ -296,14 +296,14 @@ object Prefs {
         crossfadeCurve = sp.getString("crossfade_curve", "power") ?: "power"
         crossfadeSeconds = sp.getInt("crossfade_seconds", 3).coerceIn(1, 30)
         launcherIcon = sp.getString("launcher_icon", "") ?: ""
-        ymToken = sp.getString("ym_token", "") ?: ""
-        scWebToken = sp.getString("sc_web_token", "") ?: ""
-        spotifyToken = sp.getString("sp_token", "") ?: ""
+        ymToken = SecurePrefs.load(sp, "ym_token") ?: ""
+        scWebToken = SecurePrefs.load(sp, "sc_web_token") ?: ""
+        spotifyToken = SecurePrefs.load(sp, "sp_token") ?: ""
         spotifyTokenUntil = sp.getLong("sp_token_until", 0L)
         spotifyLinked = sp.getBoolean("sp_linked", false)
         spotifyClientId = sp.getString("sp_client_id", "") ?: ""
-        ytCookies = sp.getString("yt_cookies", "") ?: ""
-        spotifyRefresh = sp.getString("sp_refresh", "") ?: ""
+        ytCookies = SecurePrefs.load(sp, "yt_cookies") ?: ""
+        spotifyRefresh = SecurePrefs.load(sp, "sp_refresh") ?: ""
         storageFirst = sp.getBoolean("storage_first", true)
         shuffleOn = sp.getBoolean("shuffle_on", false)
         repeatMode = sp.getInt("repeat_mode", 0)
@@ -360,14 +360,15 @@ object Prefs {
         spotifyToken = token
         spotifyTokenUntil = until
         spotifyLinked = token.isNotEmpty()
-        sp.edit().putString("sp_token", token).putLong("sp_token_until", until).putBoolean("sp_linked", spotifyLinked).apply()
+        SecurePrefs.store(sp, "sp_token", token)
+        sp.edit().putLong("sp_token_until", until).putBoolean("sp_linked", spotifyLinked).apply()
     }
 
     fun spotifyTokenOrNull(): String? = spotifyToken.takeIf { it.isNotEmpty() && System.currentTimeMillis() < spotifyTokenUntil - 60_000L }
 
     fun changeYtCookies(value: String) {
         ytCookies = value.trim()
-        sp.edit().putString("yt_cookies", ytCookies).apply()
+        SecurePrefs.store(sp, "yt_cookies", ytCookies)
     }
 
     fun changeSpotifyClientId(value: String) {
@@ -377,15 +378,16 @@ object Prefs {
 
     fun changeSpotifyRefresh(value: String) {
         spotifyRefresh = value
-        sp.edit().putString("sp_refresh", value).apply()
+        SecurePrefs.store(sp, "sp_refresh", value)
     }
 
     fun setSpotifyPkce(verifier: String, state: String) {
-        sp.edit().putString("sp_pkce_verifier", verifier).putString("sp_pkce_state", state).apply()
+        SecurePrefs.store(sp, "sp_pkce_verifier", verifier)
+        sp.edit().putString("sp_pkce_state", state).apply()
     }
 
     fun spotifyPkce(): Pair<String, String> =
-        (sp.getString("sp_pkce_verifier", "") ?: "") to (sp.getString("sp_pkce_state", "") ?: "")
+        (SecurePrefs.load(sp, "sp_pkce_verifier") ?: "") to (sp.getString("sp_pkce_state", "") ?: "")
 
     fun changeStorageFirst(value: Boolean) {
         storageFirst = value
@@ -406,12 +408,12 @@ object Prefs {
 
     fun changeYmToken(value: String) {
         ymToken = value.trim()
-        sp.edit().putString("ym_token", ymToken).apply()
+        SecurePrefs.store(sp, "ym_token", ymToken)
     }
 
     fun changeScWebToken(value: String) {
         scWebToken = value.trim()
-        sp.edit().putString("sc_web_token", scWebToken).apply()
+        SecurePrefs.store(sp, "sc_web_token", scWebToken)
     }
 
     fun changeLauncherIcon(value: String) {
