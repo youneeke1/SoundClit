@@ -16,7 +16,7 @@ data class CollectionSync(
     // is explicitly in progress.
     val snapshotReady: Boolean
         get() = when (status?.lowercase()) {
-            "refreshing" -> lastCompletedAt != null
+            "refreshing" -> false
             "ready", "synced", "pending" -> true
             else -> status == null || lastCompletedAt != null ||
                 (baselineGeneration ?: 0) > 0 || observedAt != null
