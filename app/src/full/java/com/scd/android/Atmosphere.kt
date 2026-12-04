@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -130,6 +131,39 @@ fun Backdrop(
                 val w = size.width
                 val h = size.height
                 val alpha = (if (p.dark) 0.26f else 0.24f) * intensity * (if (p.bgColors != null) 0.55f else 1f)
+
+                // SoundClit's own "ocean horizon" motif: soft liquid layers instead of a star field.
+                val horizon = Path().apply {
+                    moveTo(0f, h * 0.72f)
+                    cubicTo(w * 0.20f, h * 0.62f, w * 0.34f, h * 0.82f, w * 0.53f, h * 0.72f)
+                    cubicTo(w * 0.73f, h * 0.62f, w * 0.87f, h * 0.79f, w, h * 0.69f)
+                    lineTo(w, h)
+                    lineTo(0f, h)
+                    close()
+                }
+                drawPath(
+                    horizon,
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.018f), orbColors[1].copy(alpha = 0.10f), p.accent.copy(alpha = 0.035f)),
+                        startY = h * 0.66f,
+                        endY = h,
+                    ),
+                )
+                val reflection = Path().apply {
+                    moveTo(-w * 0.08f, h * 0.80f)
+                    cubicTo(w * 0.18f, h * 0.69f, w * 0.34f, h * 0.88f, w * 0.56f, h * 0.78f)
+                    cubicTo(w * 0.77f, h * 0.69f, w * 0.91f, h * 0.84f, w * 1.08f, h * 0.75f)
+                }
+                drawPath(reflection, p.sheen.copy(alpha = 0.10f), style = Stroke(width = 1.4.dp.toPx()))
+                drawCircle(
+                    Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = 0.075f * intensity), Color.Transparent),
+                        center = Offset(w * 0.50f, h * 0.08f),
+                        radius = w * 0.78f,
+                    ),
+                    radius = w * 0.78f,
+                    center = Offset(w * 0.50f, h * 0.08f),
+                )
                 val blend = if (p.dark) BlendMode.Screen else BlendMode.SrcOver
                 val anchors = listOf(
                     Triple(Offset(w * 0.15f, h * 0.08f), w * 0.85f, 26f),
