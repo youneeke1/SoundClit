@@ -34,8 +34,8 @@ object SoundCloudGateway {
     @Volatile private var sessionId: String? = prefs.get("session_id", null)
 
     fun hasSession() = !sessionId.isNullOrBlank()
-    fun accountLabel() = if (hasSession()) "Connected session" else "Not connected"
-    fun clearSession() { sessionId = null; prefs.remove("session_id") }
+    fun accountLabel() = if (hasSession()) prefs.get("username", "Connected session") else "Not connected"
+    fun clearSession() { sessionId = null; prefs.remove("session_id"); prefs.remove("username") }
 
     private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
     private suspend fun request(path: String, fresh: Boolean = false): JsonElement = withContext(Dispatchers.IO) {
@@ -116,7 +116,9 @@ object SoundCloudGateway {
         if (!sid.isNullOrBlank()) {
             sessionId = sid
             prefs.put("session_id", sid)
-            return json["username"]?.jsonPrimitive?.contentOrNull ?: "SoundCloud account"
+            val username = json["username"]?.jsonPrimitive?.contentOrNull ?: "SoundCloud account"
+            prefs.put("username", username)
+            return username
         }
         val state = json["status"]?.jsonPrimitive?.contentOrNull ?: "pending"
         val authError = json["error"]?.jsonPrimitive?.contentOrNull
