@@ -7,7 +7,7 @@ application base, with SoundClit branding and a separate Android application ID.
 ## Build APK
 
 Open the **Actions** tab and run **Build SoundClit APK**, or push a change to
-this workflow or README. The workflow builds the Lite debug APK and publishes it
+this workflow or README. The workflow builds the Full debug APK (glass UI, expanded player, library, settings, and analytics) and publishes it
 as the `SoundClit-Android-APK` artifact.
 
 The build is currently pinned to upstream commit
@@ -16,9 +16,7 @@ source README are included with the artifact.
 
 ## Current baseline
 
-The upstream client documents SoundCloud sign-in, playback, listening history
-and statistics, downloads, and offline playback. SoundClit-specific work will
-be tracked here as the project is adapted and verified.
+The Full flavor is the primary SoundClit build. It includes the expanded Compose interface, SoundCloud sign-in, playback, library, listening history and statistics, settings, queue and player tools, and offline library/download management. The visual system is customized toward Liquid Glass / Frutiger Aero with sky-blue, aqua, and soft green surfaces.
 
 
 CI uses the Android SDK preinstalled on GitHub-hosted runners and Gradle's setup action.
