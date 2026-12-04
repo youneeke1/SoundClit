@@ -67,6 +67,7 @@ fun AudioVisualizerScreen() {
     val duration = NowPlaying.duration
     val position = NowPlaying.position.coerceAtLeast(0L)
     val progress = if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val liveAvailable = liveLevels.any { it > 0.001f }
 
     Box(Modifier.fillMaxSize().background(p.bg)) {
         Column(
@@ -104,7 +105,6 @@ fun AudioVisualizerScreen() {
                 )
                 Spacer(Modifier.height(34.dp))
                 Canvas(Modifier.fillMaxWidth().height(260.dp)) {
-                    val liveAvailable = liveLevels.any { it > 0.001f }
                     val visualData = if (liveAvailable) liveLevels else samples
                     if (visualData.isNotEmpty()) {
                         val slot = size.width / visualData.size
@@ -139,7 +139,7 @@ fun AudioVisualizerScreen() {
                     }
                 }
                 Spacer(Modifier.height(24.dp))
-                if (samples.isEmpty()) {
+                if (!liveAvailable && samples.isEmpty()) {
                     Text(
                         "waveform data is not available for this track",
                         style = GlassType.small,
