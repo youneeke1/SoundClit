@@ -30,10 +30,14 @@ object LikesAutoCache {
             val known = Library.recentLikes()
             if (known != null) pending += known.take(2000).filter { !Downloads.isDownloaded(it.urn) }
             var page = 0
+            var cursor: String? = null
             while (known == null && page < 40) {
-                val res = runCatching { Api.likedTracks(page, 50) }.getOrNull() ?: break
+                val res = runCatching {
+                    cursor?.let { Api.likedTracksNext(it, page, fresh = true) } ?: Api.likedTracks(page, 50)
+                }.getOrNull() ?: break
                 pending += res.collection.filter { !Downloads.isDownloaded(it.urn) }
                 if (!res.hasMorePages) break
+                cursor = res.next_href
                 page++
             }
             val candidates = pending.distinctBy { it.urn }
