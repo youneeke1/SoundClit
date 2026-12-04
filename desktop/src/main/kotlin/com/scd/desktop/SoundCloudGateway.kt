@@ -80,14 +80,26 @@ object SoundCloudGateway {
     }
 
     suspend fun wave(): List<MusicItem> {
+        // The mobile API returns WaveRec(id: JsonPrimitive, track: Track?).
+        // Keep the inline track when present and hydrate missing IDs individually.
         val root = request("/recommendations/wave?limit=50", true).jsonObject
-        return root["tracks"]?.jsonArray?.mapNotNull { rec ->
-            val obj = rec.jsonObject
-            obj["track"]?.let(::parseTrack) ?: run {
-                val id = obj["id"]?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull
-                if (id != null) runCatching { parseTrack(request("/tracks/${enc(id)}").jsonObject) }.getOrNull() else null
-            }
-        } ?: emptyList()
+        val records = root["tracks"]?.jsonArray ?: return emptyList()
+        val inline = LinkedHashMap<String, MusicItem>()
+        val ids = ArrayList<String>()
+        records.forEach { record ->
+            val obj = record.jsonObject
+            obj["track"]?.let(::parseTrack)?.let { inline[it.urn.substringAfterLast(':')] = it }
+            val rawId = obj["id"]?.jsonPrimitive?.contentOrNull
+            if (!rawId.isNullOrBlank()) ids += rawId.substringAfterLast(':')
+        }
+        val missing = ids.distinct().filterNot { it in inline }
+        val hydrated = missing.mapNotNull { id ->
+            runCatching {
+                parseTrack(request("/tracks/${enc("soundcloud:tracks:$id")}", true))
+            }.getOrNull()
+        }.associateBy { it.urn.substringAfterLast(':') }
+        val byId = inline + hydrated
+        return ids.mapNotNull { byId[it] }.distinctBy { it.urn }
     }
 
     suspend fun myPlaylists(): List<OwnedPlaylist> {
