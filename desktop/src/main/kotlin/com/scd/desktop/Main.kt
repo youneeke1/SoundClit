@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -19,6 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.awt.Desktop
+import java.net.URI
 
 private val Ink = Color(0xFF09131D)
 private val Panel = Color(0xCC142432)
@@ -26,23 +31,34 @@ private val Blue = Color(0xFF72C9F4)
 private val Muted = Color(0xFF8DA4B4)
 
 fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "SoundClit",) {
-        MaterialTheme(colorScheme = darkColorScheme(
-            background = Ink, surface = Panel, primary = Blue,
-            onBackground = Color(0xFFEAF6FC), onSurface = Color(0xFFEAF6FC)
-        )) {
-            DesktopShell()
-        }
+    Window(onCloseRequest = ::exitApplication, title = "SoundClit Desktop") {
+        MaterialTheme(colorScheme = darkColorScheme(background = Ink, surface = Panel, primary = Blue,
+            onBackground = Color(0xFFEAF6FC), onSurface = Color(0xFFEAF6FC))) { DesktopShell() }
     }
 }
 
 @Composable
 private fun DesktopShell() {
+    val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf("Home") }
     var query by remember { mutableStateOf("") }
-    var playing by remember { mutableStateOf(false) }
-    var volume by remember { mutableFloatStateOf(0.72f) }
+    var status by remember { mutableStateOf("Ready") }
+    var account by remember { mutableStateOf(SoundCloudGateway.accountLabel()) }
+    var loginRequest by remember { mutableStateOf<String?>(null) }
+    var items by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
+    var playlists by remember { mutableStateOf<List<OwnedPlaylist>>(emptyList()) }
+    var busy by remember { mutableStateOf(false) }
+    var selectedTrack by remember { mutableStateOf<MusicItem?>(null) }
     val pages = listOf("Home", "Discover", "Search", "Library", "Playlists", "Downloads", "History", "Settings")
+
+    fun runTask(label: String, task: suspend () -> Unit) {
+        scope.launch {
+            busy = true; status = label
+            try { task(); status = "Ready" }
+            catch (e: Exception) { status = e.message ?: "Request failed" }
+            finally { busy = false }
+        }
+    }
 
     Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF08131D), Color(0xFF102A39), Color(0xFF101B2A))))) {
         Column(Modifier.width(224.dp).fillMaxHeight().background(Color(0xAA0B1823)).padding(18.dp)) {
@@ -51,116 +67,159 @@ private fun DesktopShell() {
                     Icon(Icons.Default.GraphicEq, null, tint = Blue)
                 }
                 Spacer(Modifier.width(10.dp))
-                Column {
-                    Text("SoundClit", fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                    Text("DESKTOP", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
-                }
+                Column { Text("SoundClit", fontWeight = FontWeight.Bold, fontSize = 19.sp); Text("DESKTOP", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp) }
             }
-            Spacer(Modifier.height(30.dp))
-            Text("WORKSPACE", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+            Spacer(Modifier.height(30.dp)); Text("WORKSPACE", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
             Spacer(Modifier.height(10.dp))
             pages.forEach { item ->
                 val selected = page == item
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                        .background(if (selected) Blue.copy(alpha=.14f) else Color.Transparent, RoundedCornerShape(12.dp))
-                        .clickable { page = item }.padding(horizontal = 12.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if(selected) Blue.copy(alpha=.14f) else Color.Transparent, RoundedCornerShape(12.dp))
+                    .clickable {
+                        page = item
+                        when(item) {
+                            "Discover" -> runTask("Loading Wave…") { items = SoundCloudGateway.wave() }
+                            "Playlists", "Library" -> if(SoundCloudGateway.hasSession()) runTask("Loading your playlists…") { playlists = SoundCloudGateway.myPlaylists() }
+                        }
+                    }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(when(item) {
-                        "Home" -> Icons.Default.Home
-                        "Discover" -> Icons.Default.Explore
-                        "Search" -> Icons.Default.Search
-                        "Library" -> Icons.Default.LibraryMusic
-                        "Playlists" -> Icons.Default.QueueMusic
-                        "Downloads" -> Icons.Default.Download
-                        "History" -> Icons.Default.History
-                        else -> Icons.Default.Settings
+                        "Home" -> Icons.Default.Home; "Discover" -> Icons.Default.Explore; "Search" -> Icons.Default.Search
+                        "Library" -> Icons.Default.LibraryMusic; "Playlists" -> Icons.Default.QueueMusic
+                        "Downloads" -> Icons.Default.Download; "History" -> Icons.Default.History; else -> Icons.Default.Settings
                     }, null, tint = if(selected) Blue else Muted, modifier = Modifier.size(19.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(item, color = if(selected) Color.White else Muted, fontWeight = if(selected) FontWeight.SemiBold else FontWeight.Normal)
+                    Spacer(Modifier.width(12.dp)); Text(item, color = if(selected) Color.White else Muted, fontWeight = if(selected) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
             Spacer(Modifier.weight(1f))
-            Surface(color = Blue.copy(alpha=.10f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = Blue.copy(alpha=.10f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().clickable {
+                if (!SoundCloudGateway.hasSession()) runTask("Starting SoundCloud sign-in…") {
+                    val (url, id) = SoundCloudGateway.beginLogin()
+                    loginRequest = id
+                    Desktop.getDesktop().browse(URI(url))
+                    status = "Finish sign-in in your browser…"
+                    repeat(120) {
+                        delay(2500)
+                        val username = SoundCloudGateway.pollLogin(id)
+                        if (username != null) {
+                            account = username
+                            loginRequest = null
+                            status = "Connected as $username"
+                            return@runTask
+                        }
+                    }
+                    error("Sign-in timed out. Try again.")
+                } else {
+                    SoundCloudGateway.clearSession(); account = "Not connected"; playlists = emptyList()
+                }
+            }) {
                 Column(Modifier.padding(13.dp)) {
-                    Text("ACCOUNT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                    Spacer(Modifier.height(5.dp))
-                    Text("Not connected", fontWeight = FontWeight.Medium)
-                    Text("SoundCloud sign-in", color = Blue, fontSize = 12.sp)
+                    Text("SOUNDCLOUD ACCOUNT", color = Muted, fontSize = 10.sp, letterSpacing = 1.2.sp)
+                    Spacer(Modifier.height(5.dp)); Text(account, fontWeight = FontWeight.Medium)
+                    Text(if(SoundCloudGateway.hasSession()) "Click to disconnect" else "Click to connect", color = Blue, fontSize = 12.sp)
                 }
             }
         }
         Column(Modifier.weight(1f).fillMaxHeight().padding(26.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(page, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Text("Your music, in one place", color = Muted, fontSize = 13.sp)
-                }
+                Column(Modifier.weight(1f)) { Text(page, fontSize = 28.sp, fontWeight = FontWeight.Bold); Text("Your music, in one place", color = Muted, fontSize = 13.sp) }
                 OutlinedTextField(query, { query = it }, placeholder = { Text("Search tracks, artists, playlists") },
-                    leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true,
-                    modifier = Modifier.width(340.dp), shape = RoundedCornerShape(16.dp))
+                    leadingIcon = { Icon(Icons.Default.Search, null) }, trailingIcon = {
+                        IconButton(enabled = query.isNotBlank() && !busy, onClick = { page = "Search"; runTask("Searching SoundCloud…") { items = SoundCloudGateway.searchTracks(query) } }) { Icon(Icons.Default.ArrowForward, null) }
+                    }, singleLine = true, modifier = Modifier.width(390.dp), shape = RoundedCornerShape(16.dp))
             }
-            Spacer(Modifier.height(24.dp))
-            Surface(color = Panel, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxSize().border(1.dp, Color.White.copy(alpha=.07f), RoundedCornerShape(22.dp))) {
-                when(page) {
-                    "Home" -> Column(Modifier.fillMaxSize().padding(28.dp)) {
-                        Text("WELCOME BACK", color = Blue, fontSize = 11.sp, letterSpacing = 2.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Your sound. Your space.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                        Text("A native Windows client is taking shape.", color = Muted)
-                        Spacer(Modifier.height(28.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            FeatureTile("Your library", "Likes, playlists and saved music", Modifier.weight(1f))
-                            FeatureTile("A focused player", "Queue, playback and visual modes", Modifier.weight(1f))
-                            FeatureTile("Offline collection", "Local music and downloads", Modifier.weight(1f))
+            Spacer(Modifier.height(22.dp))
+            Surface(color = Panel, shape = RoundedCornerShape(22.dp), modifier = Modifier.weight(1f).fillMaxWidth().border(1.dp, Color.White.copy(alpha=.07f), RoundedCornerShape(22.dp))) {
+                Column(Modifier.fillMaxSize().padding(26.dp)) {
+                    when(page) {
+                        "Home" -> {
+                            Text("YOUR SOUND. YOUR SPACE.", color = Blue, fontSize = 11.sp, letterSpacing = 2.sp)
+                            Spacer(Modifier.height(8.dp)); Text("SoundClit Desktop", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                            Text("Native Windows client connected to the same SoundClit service layer.", color = Muted)
+                            Spacer(Modifier.height(24.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FeatureTile("SoundCloud account", "Browser-based sign-in and saved session", Modifier.weight(1f))
+                                FeatureTile("Search", "Live track search through SoundClit API", Modifier.weight(1f))
+                                FeatureTile("Your playlists", "Owned playlists with cursor pagination", Modifier.weight(1f))
+                            }
+                            Spacer(Modifier.height(22.dp))
+                            Text("QUICK START", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
+                            Text("Connect your SoundCloud account using the panel at the lower left.", modifier = Modifier.padding(top=8.dp))
+                            Text("Discover loads the Wave recommendations feed; Search queries live tracks.", color = Muted, fontSize = 13.sp)
                         }
-                        Spacer(Modifier.height(28.dp))
-                        Text("GETTING STARTED", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
-                        Spacer(Modifier.height(10.dp))
-                        Text("Connect SoundCloud to load your account, tracks and playlists.", fontSize = 16.sp)
-                        Text("Account integration is the next implementation milestone.", color = Muted, fontSize = 13.sp)
-                    }
-                    "Search" -> Column(Modifier.padding(28.dp)) {
-                        Text("Search SoundCloud", fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(10.dp))
-                        Text(if(query.isBlank()) "Enter a track, artist or playlist above." else "Search interface ready for: $query", color = Muted)
-                    }
-                    else -> Column(Modifier.padding(28.dp)) {
-                        Text(page, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(8.dp))
-                        Text("This desktop section is scaffolded. Account data and actions will be connected in the next stage.", color = Muted)
+                        "Search", "Discover" -> {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(if(page=="Discover") "Wave recommendations" else "Search results", fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.weight(1f))
+                                TextButton(enabled=!busy, onClick={ runTask("Refreshing…") { items = if(page=="Discover") SoundCloudGateway.wave() else SoundCloudGateway.searchTracks(query) } }) { Text("Refresh") }
+                            }
+                            if(items.isEmpty()) Text(if(busy) "Loading…" else "No tracks yet. Search for music or refresh this section.", color=Muted, modifier=Modifier.padding(top=14.dp))
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                items(items, key={it.urn}) { track ->
+                                    TrackRow(track, selectedTrack==track, onClick={ selectedTrack=track })
+                                }
+                            }
+                        }
+                        "Library", "Playlists" -> {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Text("Your SoundCloud playlists", fontSize=21.sp, fontWeight=FontWeight.SemiBold)
+                                Spacer(Modifier.weight(1f))
+                                TextButton(enabled=SoundCloudGateway.hasSession()&&!busy, onClick={runTask("Syncing playlists…"){playlists=SoundCloudGateway.myPlaylists()}}){Text("Sync")}
+                            }
+                            if(!SoundCloudGateway.hasSession()) Text("Connect your SoundCloud account to view private and public owned playlists.", color=Muted)
+                            else LazyColumn { items(playlists,key={it.urn}) { p ->
+                                Column(Modifier.fillMaxWidth().clickable { }.padding(vertical=12.dp)) {
+                                    Text(p.title,fontWeight=FontWeight.SemiBold)
+                                    Text("${p.trackCount} tracks  ·  ${p.sharing}  ·  ${p.urn}",color=Muted,fontSize=12.sp)
+                                }
+                                HorizontalDivider(color=Color.White.copy(alpha=.06f))
+                            } }
+                        }
+                        else -> {
+                            Text(page, fontSize=22.sp, fontWeight=FontWeight.SemiBold)
+                            Spacer(Modifier.height(8.dp))
+                            Text("This module is not yet ported. It is intentionally marked unavailable instead of showing fake controls.", color=Muted)
+                        }
                     }
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            Text(if(busy) "● $status" else status, color=if(status.startsWith("SoundClit API")||status.contains("failed")||status.contains("timed out")) Color(0xFFFF9A8A) else Muted, fontSize=11.sp)
         }
     }
-    Surface(color = Color(0xFF0A1722), modifier = Modifier.fillMaxWidth().height(86.dp)) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.width(230.dp)) {
-                Text("Nothing playing", fontWeight = FontWeight.SemiBold)
-                Text("Choose something from your library", color = Muted, fontSize = 11.sp)
+    Surface(color=Color(0xFF0A1722), modifier=Modifier.fillMaxWidth().height(84.dp)) {
+        Row(Modifier.fillMaxSize().padding(horizontal=22.dp), verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.width(300.dp)) {
+                Text(selectedTrack?.title ?: "Nothing playing", fontWeight=FontWeight.SemiBold, maxLines=1)
+                Text(selectedTrack?.artist ?: "Select a track", color=Muted, fontSize=11.sp)
             }
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = { }) { Icon(Icons.Default.SkipPrevious, null, tint = Color.White) }
-            IconButton(onClick = { playing = !playing }) {
-                Icon(if(playing) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, null, tint = Blue, modifier = Modifier.size(38.dp))
+            IconButton(onClick={}) { Icon(Icons.Default.SkipPrevious,null,tint=Muted) }
+            IconButton(onClick={ selectedTrack?.permalink?.let { runCatching { Desktop.getDesktop().browse(URI(it)) } } }) {
+                Icon(Icons.Default.PlayCircleFilled,null,tint=Blue,modifier=Modifier.size(38.dp))
             }
-            IconButton(onClick = { }) { Icon(Icons.Default.SkipNext, null, tint = Color.White) }
+            IconButton(onClick={}) { Icon(Icons.Default.SkipNext,null,tint=Muted) }
             Spacer(Modifier.weight(1f))
-            Icon(Icons.Default.VolumeUp, null, tint = Muted)
-            Slider(volume, { volume = it }, modifier = Modifier.width(110.dp))
+            Text("Playback engine integration pending", color=Muted, fontSize=11.sp)
         }
     }
 }
 
 @Composable
-private fun FeatureTile(title: String, description: String, modifier: Modifier = Modifier) {
-    Surface(color = Color.White.copy(alpha=.045f), shape = RoundedCornerShape(16.dp), modifier = modifier) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(6.dp))
-            Text(description, color = Muted, fontSize = 12.sp)
+private fun TrackRow(track: MusicItem, selected: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(if(selected) Blue.copy(alpha=.09f) else Color.Transparent, RoundedCornerShape(12.dp))
+        .clickable(onClick=onClick).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+        Icon(Icons.Default.MusicNote,null,tint=Blue,modifier=Modifier.size(28.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(track.title,fontWeight=FontWeight.SemiBold,maxLines=1)
+            Text(track.artist,color=Muted,fontSize=12.sp)
         }
+        Text(if(track.access=="blocked") "Unavailable" else "Select",color=Muted,fontSize=11.sp)
+    }
+}
+
+@Composable
+private fun FeatureTile(title:String, description:String, modifier:Modifier=Modifier) {
+    Surface(color=Color.White.copy(alpha=.045f),shape=RoundedCornerShape(16.dp),modifier=modifier) {
+        Column(Modifier.padding(16.dp)) { Text(title,fontWeight=FontWeight.SemiBold); Spacer(Modifier.height(6.dp)); Text(description,color=Muted,fontSize=12.sp) }
     }
 }
