@@ -21,7 +21,7 @@ object LocalListeningStats {
 
     @Synchronized
     fun record(context: Context, item: MediaItem?, listenedMs: Long, completedPlay: Boolean = false) {
-        if (item == null || listenedMs <= 0L) return
+        if (item == null || (listenedMs <= 0L && !completedPlay)) return
         val urn = item.mediaId.takeIf { it.isNotBlank() } ?: return
         val meta = item.mediaMetadata
         val title = meta.title?.toString().orEmpty().ifBlank { "Unknown track" }
