@@ -211,31 +211,43 @@ fun MainScreen(controller: MediaController?, onSignOut: () -> Unit) {
                 ) {
                     PlayerBar(controller, videoVisible = !showPlayer, onExpand = { showPlayer = true })
                 }
-                if (!Prefs.offline) {
-                    NavigationBar(containerColor = NavigationBarDefaults.containerColor.copy(alpha = Prefs.footerAlpha)) {
+                NavigationBar(
+                    containerColor = NavigationBarDefaults.containerColor.copy(alpha = Prefs.footerAlpha),
+                ) {
+                    val destinations = if (Prefs.offline) {
+                        listOf(Triple(Tab.Me, R.drawable.ic_user, R.string.tab_me))
+                    } else {
                         listOf(
                             Triple(Tab.Search, R.drawable.ic_search, R.string.tab_search),
                             Triple(Tab.Wave, R.drawable.ic_wave, R.string.tab_wave),
                             Triple(Tab.Me, R.drawable.ic_user, R.string.tab_me),
-                        ).forEach { (t, icon, label) ->
-                            NavigationBarItem(
-                                selected = tab == t,
-                                onClick = {
-                                    tab = t
-                                    openArtist = null
-                                    openPlaylist = null
-                                    routes = emptyList()
-                                },
-                                icon = { Icon(painterResource(icon), null) },
-                                label = { Text(stringResource(label)) },
-                            )
-                        }
+                        )
+                    }
+                    destinations.forEach { (t, icon, label) ->
+                        NavigationBarItem(
+                            selected = tab == t,
+                            onClick = {
+                                tab = t
+                                openArtist = null
+                                openPlaylist = null
+                                routes = emptyList()
+                                showPlayer = false
+                            },
+                            icon = { Icon(painterResource(icon), null, modifier = Modifier.size(20.dp)) },
+                            label = {
+                                Text(
+                                    stringResource(label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            },
+                        )
                     }
                 }
             }
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 10.dp)) {
             if ((Health.noInternet || Health.serverDown) && !Prefs.offline) {
                 Banner(
                     icon = R.drawable.ic_no_wifi,
