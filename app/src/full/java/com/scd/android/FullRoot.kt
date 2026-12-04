@@ -279,7 +279,7 @@ fun FullMain(controller: MediaController?, offlineGuest: Boolean, onSignOut: () 
         val screens = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().hazeSource(haze)) {
-                Backdrop(colors = soundprintColors(), stars = true,
+                Backdrop(colors = soundprintColors(), stars = false,
                     modifier = if (settingsBackdrop != null) Modifier.hazeSource(settingsBackdrop) else Modifier)
                 AnimatedContent(
                     targetState = top ?: tab,
