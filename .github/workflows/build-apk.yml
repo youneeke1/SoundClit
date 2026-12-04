@@ -1,0 +1,83 @@
+name: Build SoundClit APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-apk.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soundclit-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout SoundClit project
+        uses: actions/checkout@v4
+
+      - name: Checkout Android client source
+        run: |
+          git clone --filter=blob:none https://github.com/okeydw/SoundCloud-Android.git "$RUNNER_TEMP/upstream"
+          cd "$RUNNER_TEMP/upstream"
+          git checkout 4b6ce5dd002dab317560070671af8d43dd3f6729
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='README.md' --exclude='LICENSE' ./ "$GITHUB_WORKSPACE/"
+          cp README.md "$GITHUB_WORKSPACE/UPSTREAM-README.md"
+          cp LICENSE "$GITHUB_WORKSPACE/UPSTREAM-LICENSE-MIT.txt"
+          printf '%s\n' 'okeydw/SoundCloud-Android@4b6ce5dd002dab317560070671af8d43dd3f6729' > "$GITHUB_WORKSPACE/UPSTREAM-SOURCE.txt"
+
+      - name: Apply SoundClit branding
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("app/build.gradle.kts")
+          text = gradle.read_text()
+          old = 'applicationId = "com.scd.android"'
+          assert old in text, "Expected upstream applicationId was not found"
+          text = text.replace(old, 'applicationId = "app.soundclit.android"', 1)
+          text = text.replace('archivesName = "SoundCloud-Android-$appVersionName"', 'archivesName = "SoundClit-$appVersionName"')
+          gradle.write_text(text)
+          strings = Path("app/src/main/res/values/strings.xml")
+          text = strings.read_text()
+          old = '<string name="app_name">SoundCloud Lite</string>'
+          assert old in text, "Expected Lite app label was not found"
+          strings.write_text(text.replace(old, '<string name="app_name">SoundClit</string>', 1))
+          PY
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Lite debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleLiteDebug
+
+      - name: Verify APK output
+        run: |
+          test -s app/build/outputs/apk/lite/debug/app-lite-debug.apk
+          ls -lh app/build/outputs/apk/lite/debug/
+
+      - name: Upload installable APK and source notices
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoundClit-Android-APK
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            app/build/outputs/apk/lite/debug/*.apk
+            UPSTREAM-LICENSE-MIT.txt
+            UPSTREAM-README.md
+            UPSTREAM-SOURCE.txt
