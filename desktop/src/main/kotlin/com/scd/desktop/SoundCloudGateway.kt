@@ -76,7 +76,7 @@ object SoundCloudGateway {
                     .method(method, HttpRequest.BodyPublishers.ofString(payload))
                 val response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
                 if (response.statusCode() in 200..299) {
-                    return@withContext response.body().takeIf { it.isNotBlank() }?.let(Json::parseToJsonElement) ?: JsonNull
+                    return@withContext response.body().takeIf { it.isNotBlank() }?.let { Json.parseToJsonElement(it) } ?: JsonNull
                 }
                 val failure = IllegalStateException("SoundClit API HTTP ${response.statusCode()}: ${response.body().take(180)}")
                 if (response.statusCode() in 400..499) throw failure
