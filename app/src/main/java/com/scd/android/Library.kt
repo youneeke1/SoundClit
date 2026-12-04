@@ -101,19 +101,26 @@ object Library {
         val tracks = linkedMapOf<String, Track>()
         var page = 0
         var nextHref: String? = null
+        val seenCursors = mutableSetOf<String>()
         while (true) {
             if (session != Api.sessionId || Prefs.offline) throw kotlinx.coroutines.CancellationException("Library changed")
             val batch = nextHref?.let { Api.likedTracksNext(it, page, fresh = true) }
                 ?: Api.likedTracks(page, fresh = true)
             if (session != Api.sessionId) throw kotlinx.coroutines.CancellationException("Session changed")
             check(batch.snapshotReady) { "Likes are still syncing" }
-            val previousSize = tracks.size
             batch.collection.forEach { tracks.getOrPut(it.urn) { it } }
             Logs.add("likes", "page=$page rows=${batch.collection.size} unique=${tracks.size} more=${batch.hasMorePages} cursor=${!batch.next_href.isNullOrBlank()}")
             if (!batch.hasMorePages) break
-            check(tracks.size > previousSize) { "Likes page did not advance" }
-            nextHref = batch.next_href
+            // A page may overlap the previous page. Do not treat duplicate rows as end-of-library:
+            // only stop when the server repeats a cursor or exceeds the defensive page ceiling.
+            val next = batch.next_href
+            if (next != null && !seenCursors.add(next)) {
+                throw java.io.IOException("Likes pagination cursor repeated")
+            }
+            if (next == null && batch.collection.isEmpty()) break
+            nextHref = next
             page++
+            if (page >= 250) throw java.io.IOException("Likes pagination exceeded safety limit")
         }
         val result = tracks.values.toList()
         Logs.add("likes", "refresh complete: ${result.size} unique tracks across ${page + 1} pages")
