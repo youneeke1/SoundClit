@@ -3,7 +3,6 @@ name: Build SoundClit APK
 on:
   workflow_dispatch:
   push:
-    paths:
 
 permissions:
   contents: write
