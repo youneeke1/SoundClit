@@ -1,4 +1,4 @@
-name: Build SoundClit APK
+name: Build SoundClit APK # retry after collection sync regression fix
 
 on:
   workflow_dispatch:
