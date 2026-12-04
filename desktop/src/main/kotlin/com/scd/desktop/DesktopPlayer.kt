@@ -48,11 +48,11 @@ object DesktopPlayer {
                     durationMs.value = next.totalDuration.toMillis().toLong().coerceAtLeast(track.durationMs)
                     next.play()
                     playing.value = true
-                    ticker = Timeline(KeyFrame(Duration.millis(250.0)) {
+                    ticker = Timeline(KeyFrame(Duration.millis(250.0), javafx.event.EventHandler {
                         positionMs.value = next.currentTime.toMillis().toLong().coerceAtLeast(0L)
                         if (next.totalDuration.isUnknown.not()) durationMs.value = next.totalDuration.toMillis().toLong()
                         playing.value = next.status == Status.PLAYING
-                    }).apply { cycleCount = Timeline.INDEFINITE; play() }
+                    })).apply { cycleCount = Timeline.INDEFINITE; play() }
                 }
                 next.setOnEndOfMedia { nextTrack() }
                 next.setOnError {
