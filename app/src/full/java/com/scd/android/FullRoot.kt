@@ -403,7 +403,10 @@ fun ScreenTop(title: String?, onBack: (() -> Unit)?, trailing: @Composable () ->
         Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .height(52.dp)
+            .glass(RoundedCornerShape(19.dp), p, shadow = 0.dp)
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
