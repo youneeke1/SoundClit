@@ -151,6 +151,7 @@ object Likes {
         changes = (changes - track.urn) + (track.urn to Change(track, liked))
         urns = if (liked) urns + track.urn else urns - track.urn
         persist()
+        Library.invalidateLikesSnapshot()
     }
 
     fun clear(urn: String) {
