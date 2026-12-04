@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -358,6 +359,23 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
 }
 
 
+
+@Composable
+private fun HistoryGlassStat(value: String, label: String, delta: Int?, modifier: Modifier) {
+    val p = LocalGlass.current
+    Column(modifier.glass(RoundedCornerShape(16.dp), p, shadow = 0.dp, sheen = false).padding(12.dp)) {
+        Text(value, style = GlassType.section, color = p.text, maxLines = 1)
+        Text(label, style = GlassType.small, color = p.text2, maxLines = 1)
+        if (delta != null) {
+            Text(
+                (if (delta >= 0) "+" else "") + "$delta%",
+                style = GlassType.mono,
+                color = if (delta >= 0) p.accent else Color(0xFFFF5A5F),
+            )
+        }
+    }
+}
+
 @Composable
 private fun HistoryStatsPanel(
     stats: ListeningStats?,
@@ -387,9 +405,9 @@ private fun HistoryStatsPanel(
                 Text(stringResource(R.string.stats_time), style = GlassType.small, color = p.text2)
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassStat(stats.totals.plays.toString(), stringResource(R.string.stats_plays), statsDelta(stats.totals.plays, stats.previous?.plays), Modifier.weight(1f))
-                    GlassStat(stats.totals.tracks.toString(), stringResource(R.string.stats_tracks), statsDelta(stats.totals.tracks, stats.previous?.tracks), Modifier.weight(1f))
-                    GlassStat(stats.totals.artists.toString(), stringResource(R.string.stats_artists), statsDelta(stats.totals.artists, stats.previous?.artists), Modifier.weight(1f))
+                    HistoryGlassStat(stats.totals.plays.toString(), stringResource(R.string.stats_plays), statsDelta(stats.totals.plays, stats.previous?.plays), Modifier.weight(1f))
+                    HistoryGlassStat(stats.totals.tracks.toString(), stringResource(R.string.stats_tracks), statsDelta(stats.totals.tracks, stats.previous?.tracks), Modifier.weight(1f))
+                    HistoryGlassStat(stats.totals.artists.toString(), stringResource(R.string.stats_artists), statsDelta(stats.totals.artists, stats.previous?.artists), Modifier.weight(1f))
                 }
                 if (stats.timeline.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
