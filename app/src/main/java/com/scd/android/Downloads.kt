@@ -285,6 +285,7 @@ object Downloads {
 
     val organizeByArtist: Boolean get() = ::volumes.isInitialized && volumes.organizeByArtist
     val selectedStorage: String get() = if (::volumes.isInitialized) volumes.selected else ""
+    val storageRoot: File get() = if (!::volumes.isInitialized || volumes.selected.isBlank()) dir else File(volumes.selected)
 
     fun setOrganizeByArtist(enabled: Boolean) {
         if (!::volumes.isInitialized || volumes.organizeByArtist == enabled) return
@@ -338,7 +339,7 @@ object Downloads {
         App.scope.launch {
             volumes.unfinished().forEach { urn -> fileAccess.tryMove(urn) { runCatching { volumes.cleanup(urn) }.getOrDefault(false) } }
             val snapshot = synchronized(index) { index.keys.toList() }
-            val missing = snapshot.filter { volumes.saved(it) == dir && !fileFor(it).exists() }
+            val missing = snapshot.filter { !fileFor(it).exists() }
             if (missing.isEmpty()) return@launch
             synchronized(index) {
                 missing.forEach { index.remove(it) }
