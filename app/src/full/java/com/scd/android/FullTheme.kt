@@ -93,17 +93,18 @@ fun glassPalette(
     val base = if (dark) {
         GlassPalette(
             dark = true,
-            bg = Color(0xFF08080A),
-            text = Color.White.copy(alpha = 0.92f),
-            text2 = Color.White.copy(alpha = 0.55f),
-            text3 = Color.White.copy(alpha = 0.25f),
-            fillTop = Color.White.copy(alpha = 0.075f),
-            fillMid = Color.White.copy(alpha = 0.025f),
-            fillBottom = Color.White.copy(alpha = 0.045f),
-            border = Color.White.copy(alpha = 0.10f),
-            borderHi = Color.White.copy(alpha = 0.14f),
-            sheen = Color.White.copy(alpha = 0.35f),
-            scrim = Color(0xD116161A),
+            bg = Color(0xFF061B2B),
+            bgColors = listOf(Color(0xFF08283D), Color(0xFF07516A), Color(0xFF073A48)),
+            text = Color(0xFFF0FBFF).copy(alpha = 0.96f),
+            text2 = Color(0xFFB8DCEB).copy(alpha = 0.72f),
+            text3 = Color(0xFF9BC8DA).copy(alpha = 0.46f),
+            fillTop = Color(0xFFB8F0FF).copy(alpha = 0.16f),
+            fillMid = Color(0xFF75D9ED).copy(alpha = 0.055f),
+            fillBottom = Color(0xFF58D9C5).copy(alpha = 0.10f),
+            border = Color(0xFF8CE5F5).copy(alpha = 0.20f),
+            borderHi = Color.White.copy(alpha = 0.30f),
+            sheen = Color.White.copy(alpha = 0.62f),
+            scrim = Color(0xE6092638),
             accent = accent,
             accentHover = hover,
             glow = accent.copy(alpha = 0.20f),
@@ -113,17 +114,18 @@ fun glassPalette(
     } else {
         GlassPalette(
             dark = false,
-            bg = Color(0xFFE3E5EE),
-            text = Color(0xF00D0F18),
-            text2 = Color(0x990D0F18),
-            text3 = Color(0x520D0F18),
-            fillTop = Color.White.copy(alpha = 0.62f),
-            fillMid = Color.White.copy(alpha = 0.38f),
-            fillBottom = Color.White.copy(alpha = 0.50f),
-            border = Color(0xFF0D0F18).copy(alpha = 0.08f),
-            borderHi = Color(0xFF0D0F18).copy(alpha = 0.12f),
-            sheen = Color.White.copy(alpha = 0.85f),
-            scrim = Color(0xF2EDEEF4),
+            bg = Color(0xFFDDF4FB),
+            bgColors = listOf(Color(0xFFBDEBFA), Color(0xFFD9F6F5), Color(0xFFE7F8D9)),
+            text = Color(0xFF092C43),
+            text2 = Color(0xFF315D70).copy(alpha = 0.82f),
+            text3 = Color(0xFF47788A).copy(alpha = 0.58f),
+            fillTop = Color.White.copy(alpha = 0.82f),
+            fillMid = Color(0xFFE8FCFF).copy(alpha = 0.56f),
+            fillBottom = Color(0xFFB9F0E7).copy(alpha = 0.52f),
+            border = Color(0xFF55AFCB).copy(alpha = 0.22f),
+            borderHi = Color.White.copy(alpha = 0.92f),
+            sheen = Color.White.copy(alpha = 0.98f),
+            scrim = Color(0xF2EAFBFF),
             accent = accent,
             accentHover = hover,
             glow = accent.copy(alpha = 0.16f),
@@ -169,7 +171,7 @@ fun defaultFxMode(context: Context): FxMode {
 fun resolveFxMode(context: Context): FxMode =
     FxMode.entries.firstOrNull { it.key == Prefs.effects } ?: defaultFxMode(context)
 
-val LocalGlass = staticCompositionLocalOf { glassPalette(true, Color(0xFFFF5500)) }
+val LocalGlass = staticCompositionLocalOf { glassPalette(true, Color(0xFF078FD0), Color(0xFF00BFA5)) }
 val LocalFx = staticCompositionLocalOf { Fx(FxMode.Light) }
 
 @Composable
@@ -213,7 +215,7 @@ fun GlassTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val dark = glassIsDark()
     val accent = Color(Prefs.accent)
-    val accent2: Color? = null
+    val accent2: Color? = Color(0xFF00BFA5)
     val textColor = Prefs.textColor.takeIf { it != 0 }?.let { Color(it) }
     val bgKey = Prefs.bgColor1 to Prefs.bgColor2
     val palette = remember(dark, accent, accent2, textColor, bgKey) {
