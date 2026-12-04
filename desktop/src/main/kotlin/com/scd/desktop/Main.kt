@@ -50,6 +50,9 @@ private fun DesktopShell() {
     var playlists by remember { mutableStateOf<List<OwnedPlaylist>>(emptyList()) }
     var openedPlaylist by remember { mutableStateOf<OwnedPlaylist?>(null) }
     var playlistTracks by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
+    var showCreatePlaylist by remember { mutableStateOf(false) }
+    var newPlaylistTitle by remember { mutableStateOf("") }
+    var newPlaylistPrivate by remember { mutableStateOf(true) }
     var likedTracks by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var selectedTrack by remember { mutableStateOf<MusicItem?>(null) }
@@ -81,6 +84,37 @@ private fun DesktopShell() {
         }
     }
 
+    if(showCreatePlaylist) {
+        AlertDialog(
+            onDismissRequest={showCreatePlaylist=false},
+            title={Text("Create playlist")},
+            text={
+                Column {
+                    OutlinedTextField(value=newPlaylistTitle,onValueChange={newPlaylistTitle=it},label={Text("Playlist name")},singleLine=true)
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Checkbox(checked=newPlaylistPrivate,onCheckedChange={newPlaylistPrivate=it})
+                        Text("Private playlist")
+                    }
+                }
+            },
+            confirmButton={
+                TextButton(enabled=newPlaylistTitle.isNotBlank()&&!busy,onClick={
+                    val title=newPlaylistTitle.trim()
+                    val sharing=if(newPlaylistPrivate) "private" else "public"
+                    showCreatePlaylist=false
+                    runTask("Creating playlist…") {
+                        SoundCloudGateway.createPlaylist(title,sharing)?.let { created ->
+                            playlists=playlists+created
+                            openedPlaylist=created
+                            playlistTracks=emptyList()
+                        } ?: error("Playlist created but no playlist URN was returned.")
+                        newPlaylistTitle=""
+                    }
+                }) { Text("Create") }
+            },
+            dismissButton={TextButton(onClick={showCreatePlaylist=false}){Text("Cancel")}}
+        )
+    }
     Row(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF08131D), Color(0xFF102A39), Color(0xFF101B2A))))) {
         Column(Modifier.width(224.dp).fillMaxHeight().background(Color(0xAA0B1823)).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,6 +239,7 @@ private fun DesktopShell() {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Text(if(showingLiked) "Liked tracks" else "Your SoundCloud playlists", fontSize=21.sp, fontWeight=FontWeight.SemiBold)
                                 Spacer(Modifier.weight(1f))
+                                if(!showingLiked) TextButton(enabled=SoundCloudGateway.hasSession()&&!busy,onClick={newPlaylistTitle="";showCreatePlaylist=true}){Text("New playlist")}
                                 TextButton(enabled=SoundCloudGateway.hasSession()&&!busy, onClick={
                                     runTask(if(showingLiked) "Syncing liked tracks…" else "Syncing playlists…") {
                                         if(showingLiked) likedTracks=SoundCloudGateway.likedTracks()
