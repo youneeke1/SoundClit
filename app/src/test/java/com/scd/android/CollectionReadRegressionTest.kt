@@ -47,6 +47,15 @@ class CollectionReadRegressionTest {
         assertFalse(page.hasMorePages)
     }
 
+    @Test fun cursorPageIsPersistedWithItsContinuationUrl() {
+        val cursor = "https://api.soundcloud.com/me/likes/tracks?limit=50&linked_partitioning=true&offset=1000"
+        val original = LibraryPages.Page(listOf(Track(urn = "soundcloud:tracks:1")), true, cursor)
+        val encoded = json.encodeToString(LibraryPages.Page.serializer(), original)
+        val decoded = json.decodeFromString(LibraryPages.Page.serializer(), encoded)
+        assertEquals(cursor, decoded.nextHref)
+        assertTrue(decoded.more)
+    }
+
     @Test fun localLikeMutationKeepsExistingRowsAndMovesNewLikeToFront() {
         val first = Track(urn = "soundcloud:tracks:1")
         val second = Track(urn = "soundcloud:tracks:2")
