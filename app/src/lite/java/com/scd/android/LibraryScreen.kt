@@ -1024,10 +1024,11 @@ private fun LibTracks(
                 reorderLikes = Likes.ordered(all)
             } else null,
         ) { mode ->
-            if (hasMore) {
+            if (hasMore || likes) {
                 generation.incrementAndGet()
-                val all = collectTrackPages { loader(it, false) }
+                val all = if (likes) Library.refreshLikes() else collectTrackPages { loader(it, false) }
                 items = all
+                page = 0
                 hasMore = false
             }
             sorting.loadMetadata(items, mode)
