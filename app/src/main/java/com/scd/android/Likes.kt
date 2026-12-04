@@ -58,7 +58,7 @@ object Likes {
         // Только по-настоящему новые лайки поднимаются наверх. Трек, который уже есть
         // в прогруженном списке, остаётся на своём месте, иначе библиотека после
         // каждого лайка перестраивалась и выглядела как заново загруженная.
-        val present = tracks.mapTo(HashSet()) { it.urn }
+        val present = tracks.map { it.urn }.toHashSet()
         val added = edits.values.toList().asReversed()
             .filter { it.liked && it.urn !in present }
             .map { it.track }
