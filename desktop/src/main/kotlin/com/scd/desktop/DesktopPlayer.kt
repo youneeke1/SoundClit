@@ -19,6 +19,7 @@ object DesktopPlayer {
     val playing = mutableStateOf(false)
     val shuffle = mutableStateOf(false)
     val repeat = mutableStateOf(false)
+    val volume = mutableStateOf(0.85f)
     val positionMs = mutableStateOf(0L)
     val durationMs = mutableStateOf(0L)
     val error = mutableStateOf<String?>(null)
@@ -69,7 +70,7 @@ object DesktopPlayer {
                 val media = Media(url)
                 val next = MediaPlayer(media)
                 player = next
-                next.volume = 1.0
+                next.volume = volume.value.toDouble()
                 next.setOnReady {
                     durationMs.value = next.totalDuration.toMillis().toLong().coerceAtLeast(track.durationMs)
                     next.play()
@@ -102,6 +103,12 @@ object DesktopPlayer {
             if (p.status == Status.PLAYING) { p.pause(); playing.value = false }
             else { p.play(); playing.value = true }
         }
+    }
+
+    fun setVolume(value: Float) {
+        val normalized = value.coerceIn(0f, 1f)
+        volume.value = normalized
+        Platform.runLater { player?.volume = normalized.toDouble() }
     }
 
     fun seekTo(ms: Long) {
