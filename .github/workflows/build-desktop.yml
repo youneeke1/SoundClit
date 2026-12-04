@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: soundclit-desktop-windows
+  cancel-in-progress: true
+
 jobs:
   windows:
     runs-on: windows-latest
