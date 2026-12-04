@@ -192,6 +192,27 @@ object SoundCloudGateway {
         throw IllegalStateException("All stream nodes failed: ${lastFailure?.message ?: "network unavailable"}", lastFailure)
     }
 
+    private suspend fun collectPagedTracks(firstPath: String, routeAllowed: (String) -> Boolean): List<MusicItem> {
+        val out = LinkedHashMap<String, MusicItem>()
+        val seen = HashSet<String>()
+        var path: String? = firstPath
+        repeat(100) {
+            val current = path ?: return out.values.toList()
+            val root = request(current, true).jsonObject
+            root["collection"]?.jsonArray?.forEach { element ->
+                parseTrack(element)?.let { out[it.urn] = it }
+            }
+            val next = root["next_href"]?.jsonPrimitive?.contentOrNull
+            if (next.isNullOrBlank()) return out.values.toList()
+            val uri = URI.create(next)
+            val nextPath = (uri.rawPath ?: "/") + (uri.rawQuery?.let { "?$it" } ?: "")
+            require(routeAllowed(uri.rawPath ?: "")) { "Unexpected track pagination URL" }
+            if (!seen.add(nextPath)) return out.values.toList()
+            path = nextPath
+        }
+        return out.values.toList()
+    }
+
     suspend fun likedTracks(): List<MusicItem> {
         check(hasSession()) { "Connect your SoundCloud account first." }
         return collectPagedTracks("/me/likes/tracks?limit=50&page=0&linked_partitioning=true") {
