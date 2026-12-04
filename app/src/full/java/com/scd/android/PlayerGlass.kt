@@ -391,13 +391,11 @@ fun PlayerGlass(controller: MediaController, onClose: () -> Unit) {
                 showSleep = true
             }
             if (t != null) {
-                if (!t.artwork_url.isNullOrBlank()) {
-                    SheetAction(R.drawable.ic_image, "Download cover") {
-                        showMenu = false
-                        scope.launch {
-                            val ok = runCatching { CoverExport.save(context, t) }.getOrDefault(false)
-                            android.widget.Toast.makeText(context, if (ok) "Cover saved to Pictures/SoundClit" else "Couldn't save cover", android.widget.Toast.LENGTH_SHORT).show()
-                        }
+                SheetAction(R.drawable.ic_image, "Download cover") {
+                    showMenu = false
+                    scope.launch {
+                        val ok = runCatching { CoverExport.save(context, t) }.getOrDefault(false)
+                        android.widget.Toast.makeText(context, if (ok) "Cover saved to Pictures/SoundClit" else "Couldn't save cover", android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
                 rememberTrackAlbum(t, resolve = false)?.let { album ->

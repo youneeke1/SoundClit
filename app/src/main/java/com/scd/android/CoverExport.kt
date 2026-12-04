@@ -11,17 +11,26 @@ import java.io.File
 
 object CoverExport {
     suspend fun save(context: Context, track: Track): Boolean = withContext(Dispatchers.IO) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@withContext false
         if (!Downloads.saveTrackCover(track)) return@withContext false
         val source = Downloads.artPathOrNull(track.urn)?.let(::File)?.takeIf { it.isFile } ?: return@withContext false
-        val resolver = context.applicationContext.contentResolver
-        val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        val relative = Environment.DIRECTORY_PICTURES + "/SoundClit"
+        val appContext = context.applicationContext
         val artist = track.user?.username.orEmpty()
         val rawName = listOf(artist, track.title).filter { it.isNotBlank() }.joinToString(" - ").ifBlank { track.urn }
         val name = rawName.map { if (it.isISOControl() || it in "\\\\/:*?\"<>|") '_' else it }
             .joinToString("").trim().trim('.').take(110).ifBlank { "SoundClit cover" } + ".jpg"
 
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val parent = appContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return@withContext false
+            val folder = File(parent, "SoundClit").apply { if (!exists() && !mkdirs()) return@withContext false }
+            val output = File(folder, name)
+            runCatching { source.copyTo(output, overwrite = true) }.getOrElse { return@withContext false }
+            android.media.MediaScannerConnection.scanFile(appContext, arrayOf(output.absolutePath), arrayOf("image/jpeg"), null)
+            return@withContext true
+        }
+
+        val resolver = appContext.contentResolver
+        val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val relative = Environment.DIRECTORY_PICTURES + "/SoundClit"
         val exists = runCatching {
             resolver.query(
                 collection,

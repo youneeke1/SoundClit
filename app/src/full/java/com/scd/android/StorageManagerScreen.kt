@@ -37,9 +37,11 @@ fun StorageManagerScreen() {
     val scope = rememberCoroutineScope()
     val saved = Downloads.downloaded
     val queuedIds = Downloads.queued
-    val queuedTracks = remember(queuedIds) { Downloads.queuedTracks }
+    val inProgress = Downloads.inProgress
+    val moveProgress = Downloads.moveProgress
+    val queuedTracks = remember(queuedIds, inProgress) { Downloads.queuedTracks }
     var organizeByArtist by remember { mutableStateOf(Downloads.organizeByArtist) }
-    val stored = remember(saved) {
+    val stored = remember(saved, moveProgress?.done, moveProgress?.running) {
         Downloads.tracks().mapNotNull { track ->
             Downloads.localFile(track.urn)?.takeIf { it.isFile }?.let { StoredTrack(track, it) }
         }.sortedByDescending { it.bytes }
@@ -86,7 +88,7 @@ fun StorageManagerScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Download queue", style = GlassType.section, color = LocalGlass.current.text)
-                            Text("${queuedIds.size} waiting · ${Downloads.inProgress.size} downloading", style = GlassType.small, color = LocalGlass.current.text2)
+                            Text("${queuedTracks.size} waiting · ${inProgress.size} downloading", style = GlassType.small, color = LocalGlass.current.text2)
                         }
                         GlassChip(if (Downloads.queuePaused) "Resume" else "Pause", onClick = {
                             if (Downloads.queuePaused) Downloads.resumeQueue() else Downloads.pauseQueue()

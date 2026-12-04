@@ -281,7 +281,7 @@ object Downloads {
         private set
 
     val queuedTracks: List<Track>
-        get() = jobQueue.flatMap { it.tracks }.distinctBy { it.urn }
+        get() = jobQueue.flatMap { it.tracks }.filterNot { it.urn in inProgress }.distinctBy { it.urn }
 
     val organizeByArtist: Boolean get() = ::volumes.isInitialized && volumes.organizeByArtist
     val selectedStorage: String get() = if (::volumes.isInitialized) volumes.selected else ""

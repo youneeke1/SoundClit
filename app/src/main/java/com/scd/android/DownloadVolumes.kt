@@ -16,12 +16,16 @@ internal class DownloadVolumes(private val context: Context, val internal: File)
         get() = prefs.getBoolean("organize_by_artist", false)
         set(value) { prefs.edit().putBoolean("organize_by_artist", value).apply() }
 
+    private fun safeSegment(value: String, fallback: String): String =
+        value.map { if (it.isISOControl() || it in "\\\\/:*?\"<>|") '_' else it }
+            .joinToString("").trim().trim('.').take(80).ifBlank { fallback }
+
     fun targetDirectory(root: File, track: Track?): File {
         if (!organizeByArtist) return root
         val artist = track?.user?.username?.takeIf { it.isNotBlank() } ?: "Unknown artist"
-        val safe = artist.map { if (it.isISOControl() || it in "\\\\/:*?\"<>|") '_' else it }
-            .joinToString("").trim().trim('.').take(80).ifBlank { "Unknown artist" }
-        return File(root, safe)
+        val artistFolder = File(root, safeSegment(artist, "Unknown artist"))
+        val album = track?.enrichment?.album?.title?.takeIf { it.isNotBlank() }
+        return album?.let { File(artistFolder, safeSegment(it, "Unknown album")) } ?: artistFolder
     }
 
     fun available(): Map<String, String> {
