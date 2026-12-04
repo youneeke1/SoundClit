@@ -100,15 +100,18 @@ object Library {
         val since = Likes.snapshot()
         val tracks = linkedMapOf<String, Track>()
         var page = 0
+        var nextHref: String? = null
         while (true) {
             if (session != Api.sessionId || Prefs.offline) throw kotlinx.coroutines.CancellationException("Library changed")
-            val batch = Api.likedTracks(page, fresh = true)
+            val batch = nextHref?.let { Api.likedTracksNext(it, page, fresh = true) }
+                ?: Api.likedTracks(page, fresh = true)
             if (session != Api.sessionId) throw kotlinx.coroutines.CancellationException("Session changed")
             check(batch.snapshotReady) { "Likes are still syncing" }
             val previousSize = tracks.size
             batch.collection.forEach { tracks.getOrPut(it.urn) { it } }
-            if (!batch.has_more) break
+            if (!batch.hasMorePages) break
             check(tracks.size > previousSize) { "Likes page did not advance" }
+            nextHref = batch.next_href
             page++
         }
         val result = tracks.values.toList()
@@ -151,13 +154,13 @@ object Library {
             Api.likedTracks(page)
         }
         Likes.seed(res.collection, since)
-        return res.collection to res.has_more
+        return res.collection to res.hasMorePages
     }
 
     suspend fun genrePage(page: Int, fresh: Boolean, offline: Boolean): Pair<List<Track>, Boolean> {
         val res = Api.likedTracks(page, fresh = fresh && !offline)
         Likes.seed(res.collection)
-        return res.collection to res.has_more
+        return res.collection to res.hasMorePages
     }
 
     suspend fun historyPage(page: Int, fresh: Boolean, offline: Boolean): Pair<List<Track>, Boolean> {
