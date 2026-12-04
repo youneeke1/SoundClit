@@ -12,6 +12,18 @@ internal class DownloadVolumes(private val context: Context, val internal: File)
         get() = prefs.getString("selected", "").orEmpty()
         set(value) { prefs.edit().putString("selected", value).apply() }
 
+    var organizeByArtist: Boolean
+        get() = prefs.getBoolean("organize_by_artist", false)
+        set(value) { prefs.edit().putBoolean("organize_by_artist", value).apply() }
+
+    fun targetDirectory(root: File, track: Track?): File {
+        if (!organizeByArtist) return root
+        val artist = track?.user?.username?.takeIf { it.isNotBlank() } ?: "Unknown artist"
+        val safe = artist.map { if (it.isISOControl() || it in "\\\\/:*?\"<>|") '_' else it }
+            .joinToString("").trim().trim('.').take(80).ifBlank { "Unknown artist" }
+        return File(root, safe)
+    }
+
     fun available(): Map<String, String> {
         val manager = context.getSystemService(StorageManager::class.java)
         return context.getExternalFilesDirs(null).filterNotNull().mapNotNull { files ->
@@ -26,8 +38,9 @@ internal class DownloadVolumes(private val context: Context, val internal: File)
     fun writable(directory: File): Boolean = directory == internal ||
         runCatching { Environment.getExternalStorageState(directory) == Environment.MEDIA_MOUNTED }.getOrDefault(false)
 
-    fun destination(urn: String, existing: Boolean): File? {
-        val folder = if (existing) saved(urn) else selected.takeIf { it.isNotEmpty() }?.let(::File) ?: internal
+    fun destination(urn: String, existing: Boolean, track: Track? = null): File? {
+        val root = if (existing) saved(urn) else selected.takeIf { it.isNotEmpty() }?.let(::File) ?: internal
+        val folder = if (existing) root else targetDirectory(root, track)
         return folder.takeIf { writable(it) && (it.isDirectory || it.mkdirs()) }
     }
 
