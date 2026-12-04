@@ -590,7 +590,7 @@ private fun LibTracks(
                 loading = false
                 pending = false
             }
-            if (p == 0) syncHead(gen)
+            if (p == 0 && !likes) syncHead(gen)
         }
     }
 
@@ -1026,7 +1026,7 @@ private fun LibTracks(
         ) { mode ->
             if (hasMore || likes) {
                 generation.incrementAndGet()
-                val all = if (likes) Library.refreshLikes() else collectTrackPages { loader(it, false) }
+                val all = if (likes) everything() else collectTrackPages { loader(it, false) }
                 items = all
                 page = 0
                 hasMore = false
