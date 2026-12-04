@@ -41,16 +41,12 @@ object Api {
     val STREAM_BASE get() = Endpoints.streamBase
     val IMAGES_BASE get() = Endpoints.imageBase
 
-    private const val PREFS = "scd"
-    private const val KEY_SESSION = "session_id"
-
     @Volatile
     var sessionId: String? = null
         private set
 
     fun loadSession(context: Context) {
-        sessionId = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_SESSION, null)
+        sessionId = SessionVault.load(context)
     }
 
     fun storeSession(context: Context, id: String?) {
@@ -60,8 +56,7 @@ object Api {
             PlaybackResumption.clear(context)
             Likes.reset()
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(KEY_SESSION, id).apply()
+        SessionVault.store(context, id)
         if (id == null && ::http.isInitialized) {
             runCatching { http.cache?.evictAll() }
         }
