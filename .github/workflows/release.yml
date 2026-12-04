@@ -62,15 +62,26 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "Signing with the repository keystore."
-          else
+          if [ -z "$KEYSTORE_BASE64" ]; then
             echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "::warning::KEYSTORE_BASE64 is not set, publishing debug-signed APKs. Add the signing secrets to publish installable release builds."
+            exit 0
           fi
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"; then
+            echo "::error::KEYSTORE_BASE64 is not valid base64."
+            exit 1
+          fi
+          if [ "$(head -c 4 "$RUNNER_TEMP/release.keystore" | od -An -tx1 | tr -d ' \n')" != "feedfeed" ]; then
+            echo "::error::Decoded keystore is not a JKS file. Re-encode the keystore with: base64 -w0 keystore.jks"
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2>&1; then
+            echo "::error::KEYSTORE_PASSWORD or KEY_ALIAS does not match the keystore."
+            exit 1
+          fi
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+          echo "Signing with the repository keystore (alias $KEY_ALIAS)."
 
       - name: Build signed release APKs
         if: steps.signing.outputs.signed == 'true'
