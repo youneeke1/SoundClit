@@ -620,8 +620,10 @@ object Api {
     suspend fun likedTracks(page: Int = 0, limit: Int = 50, fresh: Boolean = false): PagedTracks {
         val session = sessionId
         val path = "$API_BASE/me/likes/tracks?limit=$limit&page=$page&linked_partitioning=true"
-        return getReadyJson(path, PagedTracks.serializer(), fresh).also {
-            if (limit == 50 && it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.hasMorePages, session)
+        return getJson(path, PagedTracks.serializer(), fresh).also {
+            // Likes are paged independently; do not wait for the account-wide SoundCloud sync.
+            // Persist each usable page immediately, even while the server is still hydrating.
+            if (limit == 50) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.hasMorePages, session, it.next_href)
         }
     }
 
@@ -632,8 +634,9 @@ object Api {
             "Unexpected likes pagination URL"
         }
         val session = sessionId
-        return getReadyJson("$API_BASE$path", PagedTracks.serializer(), fresh).also {
-            if (it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.hasMorePages, session)
+        return getJson("$API_BASE$path", PagedTracks.serializer(), fresh).also {
+            // Cursor pages are valid partial progress too; keep them for the next screen visit.
+            LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.hasMorePages, session, it.next_href)
         }
     }
 
