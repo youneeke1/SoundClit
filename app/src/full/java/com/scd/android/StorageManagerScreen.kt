@@ -64,8 +64,8 @@ fun StorageManagerScreen() {
                 Text("Files are stored in the app's download location. Removing a track here deletes its downloaded copy, not the SoundCloud like.", style = GlassType.small, color = LocalGlass.current.text3, modifier = Modifier.padding(top = 6.dp))
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Organize downloads by artist", style = GlassType.rowTitle, color = LocalGlass.current.text)
-                        Text("New downloads go into an artist folder. Existing files are reorganized automatically.", style = GlassType.small, color = LocalGlass.current.text2)
+                        Text("Organize downloads by artist / album", style = GlassType.rowTitle, color = LocalGlass.current.text)
+                        Text("New downloads use artist and album folders when metadata is available. Existing files are reorganized automatically.", style = GlassType.small, color = LocalGlass.current.text2)
                     }
                     Switch(checked = organizeByArtist, onCheckedChange = {
                         organizeByArtist = it

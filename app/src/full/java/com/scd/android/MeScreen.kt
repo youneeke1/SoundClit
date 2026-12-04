@@ -254,7 +254,10 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
                     }
                 }
                 val artistFiltered = if (tab == MeTab.Likes && artistQuery.isNotBlank()) {
-                    source.filter { it.user?.username?.contains(artistQuery.trim(), ignoreCase = true) == true }
+                    source.filter { track ->
+                        listOf(track.user?.username, track.enrichment?.primary_artist?.name, track.publisher_metadata?.artist)
+                            .any { it?.contains(artistQuery.trim(), ignoreCase = true) == true }
+                    }
                 } else source
                 val filtered = if (filter.active) filterTracks(artistFiltered, filter.query) else artistFiltered
                 val shown = arranged(filtered)

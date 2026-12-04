@@ -15,7 +15,8 @@ object CoverExport {
         val source = Downloads.artPathOrNull(track.urn)?.let(::File)?.takeIf { it.isFile } ?: return@withContext false
         val appContext = context.applicationContext
         val artist = track.user?.username.orEmpty()
-        val rawName = listOf(artist, track.title).filter { it.isNotBlank() }.joinToString(" - ").ifBlank { track.urn }
+        val suffix = track.urn.substringAfterLast(':').takeLast(8)
+        val rawName = listOf(artist, track.title).filter { it.isNotBlank() }.joinToString(" - ").ifBlank { track.urn } + " [$suffix]"
         val name = rawName.map { if (it.isISOControl() || it in "\\\\/:*?\"<>|") '_' else it }
             .joinToString("").trim().trim('.').take(110).ifBlank { "SoundClit cover" } + ".jpg"
 
