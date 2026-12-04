@@ -71,6 +71,7 @@ sealed interface Screen {
     data object DislikedS : Screen
     data object SettingsS : Screen
     data object WaveS : Screen
+    data object VisualizerS : Screen
     data class CatalogS(val id: String) : Screen
     data class AlbumS(val id: String) : Screen
     data object StatsS : Screen
@@ -272,7 +273,7 @@ fun FullMain(controller: MediaController?, offlineGuest: Boolean, onSignOut: () 
     BackHandler(enabled = nav.stack.isNotEmpty() && !nav.player) { nav.pop() }
 
     val top = nav.top
-    val immersive = top == Screen.WaveS || top == Screen.SettingsS
+    val immersive = top == Screen.WaveS || top == Screen.VisualizerS || top == Screen.SettingsS
     val settingsBackdrop = if (top == Screen.SettingsS && LocalFx.current.blur) remember { HazeState() } else null
     val dockPad = if (immersive) 0.dp else if (NowPlaying.urn != null) 160.dp else 88.dp
     androidx.compose.runtime.CompositionLocalProvider(LocalNav provides nav, LocalDockPadding provides dockPad,
@@ -308,6 +309,7 @@ fun FullMain(controller: MediaController?, offlineGuest: Boolean, onSignOut: () 
                             Screen.DislikedS -> DislikedDetail()
                             Screen.SettingsS -> SettingsGlass(onSignOut = onSignOut)
                             Screen.WaveS -> WaveMode()
+                            Screen.VisualizerS -> AudioVisualizerScreen()
                             is Screen.CatalogS -> CatalogArtistDetail(target.id)
                             is Screen.AlbumS -> AlbumDetail(target.id)
                             Screen.StatsS -> StatsDetail()
@@ -488,5 +490,6 @@ private fun screenKey(target: Any): String = when (target) {
     is Screen.CatalogS -> "ca:" + target.id
     is Screen.AlbumS -> "al:" + target.id
     Screen.StorageS -> "storage"
+    Screen.VisualizerS -> "audio-visualizer"
     else -> target.toString()
 }
