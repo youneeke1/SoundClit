@@ -454,6 +454,7 @@ class PlaybackService : MediaLibraryService() {
             var lastSave = android.os.SystemClock.elapsedRealtime()
             var lastTick = lastSave
             var localUrn: String? = null
+            var localItem: MediaItem? = null
             var localSessionMs = 0L
             var localSavedMs = 0L
             var localPlayCounted = false
@@ -464,16 +465,17 @@ class PlaybackService : MediaLibraryService() {
                 if (urn != localUrn) {
                     localUrn?.let {
                         val pending = localSessionMs - localSavedMs
-                        if (pending > 0L) LocalListeningStats.record(applicationContext, null, pending)
+                        if (pending > 0L) LocalListeningStats.record(applicationContext, localItem, pending)
                     }
                     localUrn = urn
+                    localItem = item
                     localSessionMs = 0L
                     localSavedMs = 0L
                     localPlayCounted = false
                 }
                 val elapsed = (now - lastTick).coerceIn(0L, 3_000L)
                 lastTick = now
-                if (player.isPlaying && item != null && isScUrn(item.mediaId)) {
+                if (player.isPlaying && item != null && item.mediaId.isNotBlank()) {
                     localSessionMs += elapsed
                     if (!localPlayCounted && localSessionMs >= 30_000L) {
                         LocalListeningStats.record(applicationContext, item, 0L, completedPlay = true)
