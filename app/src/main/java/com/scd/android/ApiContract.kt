@@ -43,9 +43,6 @@ internal object ApiContract {
         if (!pendingCollection(body)) return null
         val sync = objectOf(body)?.get("sync") as? JsonObject
         val error = sync?.text("errorCode")
-        // Keep usable cached/current rows visible while a background refresh runs.
-        // Terminal authorization/permission errors still take precedence.
-        if (error == null && (objectOf(body)?.get("collection") as? JsonArray)?.isNotEmpty() == true) return null
         val code = when (error) {
             "auth_required" -> "soundcloud_reauthorization_required"
             "not_found", "forbidden" -> "collection_$error"
