@@ -1197,10 +1197,14 @@ private fun DownloadVolumePicker() {
     }
     val progress = Downloads.moveProgress?.takeIf { it.selection == selected }
     val connected = selected.isEmpty() || selected in choices
-    val remaining = remember(selected, Downloads.downloaded, progress?.running) {
-        val folder = selected.ifEmpty { volumes.internal.path }
+    val remaining = remember(selected, Downloads.downloaded, progress?.running, Downloads.organizeByArtist) {
+        val folder = File(selected.ifEmpty { volumes.internal.path })
         val unfinished = volumes.unfinished()
-        Downloads.downloaded.count { volumes.saved(it).path != folder || it in unfinished }
+        val metadata = Downloads.tracks().associateBy { it.urn }
+        Downloads.downloaded.count { urn ->
+            val expected = volumes.targetDirectory(folder, metadata[urn])
+            volumes.saved(urn).path != expected.path || urn in unfinished
+        }
     }
     if (remaining > 0 || progress != null) {
         TextButton(enabled = connected && remaining > 0 && progress?.running != true, onClick = { Downloads.moveDownloads(selected) }) {
