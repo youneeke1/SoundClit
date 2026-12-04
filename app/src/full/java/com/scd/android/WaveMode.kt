@@ -179,6 +179,11 @@ fun WaveMode() {
                 Text(stringResource(R.string.river_adapts), style = GlassType.small, color = p.text2)
             }
             IconOrb(R.drawable.ic_equalizer, stringResource(R.string.wave_settings), size = 46.dp, onClick = { showSettings = true })
+            Spacer(Modifier.size(6.dp))
+            IconOrb(R.drawable.ic_music, "Player", size = 46.dp, onClick = {
+                nav.pop()
+                NowPlaying.openPlayerRequest = true
+            })
         }
 
         if (current != null) {
