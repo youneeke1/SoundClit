@@ -137,7 +137,7 @@ private fun SearchHead(onSubmit: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top = 14.dp, bottom = 10.dp),
+            .padding(top = 10.dp, bottom = 8.dp),
     ) {
         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(p.accent))
@@ -147,12 +147,12 @@ private fun SearchHead(onSubmit: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         GradientText(
             stringResource(R.string.search_title),
-            GlassType.hero,
+            GlassType.title.copy(fontSize = 30.sp),
             listOf(p.text, p.text, p.accentHover),
             Modifier.padding(horizontal = 20.dp),
             maxLines = 2,
         )
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
         SearchField(onSubmit)
         Spacer(Modifier.height(12.dp))
         if (Search.searched) CategoryPills() else GenreTicker()
