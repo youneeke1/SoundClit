@@ -18,12 +18,24 @@ object Library {
     @kotlin.concurrent.Volatile private var likedSnapshot: LikedSnapshot? = null
 
     internal fun recentLikes(): List<Track>? = likedSnapshot?.takeIf {
-        it.session == Api.sessionId && it.savedAt.elapsedNow().inWholeSeconds < 15
+        it.session == Api.sessionId && it.savedAt.elapsedNow().inWholeMinutes < 5
     }?.let { Likes.visible(it.tracks) }
 
-    // A local like/unlike changes the authoritative set; never reuse a pre-mutation snapshot.
-    internal fun invalidateLikesSnapshot() {
-        likedSnapshot = null
+    // Apply local mutations to the complete in-memory snapshot instead of forcing
+    // the next screen refresh to download every page again.
+    internal fun applyLikeMutation(track: Track, liked: Boolean) {
+        val session = Api.sessionId ?: return
+        val current = likedSnapshot
+        if (current?.session == session) {
+            val updated = if (liked) {
+                (listOf(track) + current.tracks).distinctBy { it.urn }
+            } else {
+                current.tracks.filterNot { it.urn == track.urn }
+            }
+            likedSnapshot = LikedSnapshot(session, updated, TimeSource.Monotonic.markNow())
+            soundprint = Likes.visible(updated).take(300)
+        }
+        LibraryPages.applyLikeMutation(track, liked, session)
     }
 
     fun reset() {

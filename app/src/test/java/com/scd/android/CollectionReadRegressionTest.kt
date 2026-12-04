@@ -47,6 +47,15 @@ class CollectionReadRegressionTest {
         assertFalse(page.hasMorePages)
     }
 
+    @Test fun localLikeMutationKeepsExistingRowsAndMovesNewLikeToFront() {
+        val first = Track(urn = "soundcloud:tracks:1")
+        val second = Track(urn = "soundcloud:tracks:2")
+        val added = Track(urn = "soundcloud:tracks:3")
+        val updated = LibraryPages.updatedLikeRows(listOf(first, second), added, true)
+        assertEquals(listOf(added.urn, first.urn, second.urn), updated.map { it.urn })
+        assertEquals(listOf(first.urn), LibraryPages.updatedLikeRows(updated, second, false).map { it.urn })
+    }
+
     @Test fun existingSnapshotsAndLegacyCollectionsRemainUsable() {
         for (sync in listOf("null", """{"status":"ready"}""", """{"status":"refreshing","lastCompletedAt":"2026-11-10T00:00:00Z"}""", """{"status":"pending","baselineGeneration":2}""", """{"status":"pending","baselineGeneration":0,"observedAt":"2026-11-10T00:00:00Z"}""")) {
             val body = """{"collection":[],"has_more":false,"sync":$sync}"""

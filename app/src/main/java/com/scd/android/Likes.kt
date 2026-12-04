@@ -135,7 +135,7 @@ object Likes {
                     }
                     superlikes = if (active) superlikes + track.urn else superlikes - track.urn
                     persist()
-                    Library.invalidateLikesSnapshot()
+                    Library.applyLikeMutation(track, keepLike)
                 }
                 if (newlyLiked) {
                     WaveFeedback.positive(track.urn)
@@ -152,7 +152,7 @@ object Likes {
         changes = (changes - track.urn) + (track.urn to Change(track, liked))
         urns = if (liked) urns + track.urn else urns - track.urn
         persist()
-        Library.invalidateLikesSnapshot()
+        Library.applyLikeMutation(track, liked)
     }
 
     fun clear(urn: String) {
@@ -198,6 +198,7 @@ object Likes {
                                     changes = changes - edit.track.urn
                                     urns = if (edit.liked) urns - edit.track.urn else urns + edit.track.urn
                                     persist()
+                                    Library.applyLikeMutation(edit.track, !edit.liked)
                                 }
                             }
                             continue

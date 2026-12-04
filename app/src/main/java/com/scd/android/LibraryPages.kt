@@ -33,4 +33,27 @@ internal object LibraryPages {
         val text = store?.getString(key(kind, page), null) ?: return@withContext null
         runCatching { json.decodeFromString(Page.serializer(), text) }.getOrNull()?.takeIf { session == Api.sessionId }
     }
+
+    internal fun updatedLikeRows(rows: List<Track>, track: Track, liked: Boolean): List<Track> =
+        if (liked) (listOf(track) + rows.filterNot { it.urn == track.urn })
+        else rows.filterNot { it.urn == track.urn }
+
+    // Keep already cached pages usable after a local like/unlike. We deliberately
+    // do not repaginate partial caches: doing so could skip rows on the next server page.
+    fun applyLikeMutation(track: Track, liked: Boolean, session: String) = synchronized(lock) {
+        if (session != Api.sessionId) return@synchronized
+        val prefs = store ?: return@synchronized
+        val editor = prefs.edit()
+        var changed = false
+        for (page in 0 until 250) {
+            val raw = prefs.getString(key(ListKind.LIKES, page), null) ?: break
+            val cached = runCatching { json.decodeFromString(Page.serializer(), raw) }.getOrNull() ?: continue
+            val rows = updatedLikeRows(cached.tracks, track, liked && page == 0)
+            if (rows != cached.tracks) {
+                editor.putString(key(ListKind.LIKES, page), json.encodeToString(Page.serializer(), cached.copy(tracks = rows)))
+                changed = true
+            }
+        }
+        if (changed && session == Api.sessionId) editor.apply()
+    }
 }
