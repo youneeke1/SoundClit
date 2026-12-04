@@ -139,7 +139,11 @@ private fun SearchHead(onSubmit: () -> Unit) {
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = 14.dp, bottom = 10.dp),
     ) {
-        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {\n            Box(Modifier.size(7.dp).clip(CircleShape).background(p.accent))\n            Spacer(Modifier.width(8.dp))\n            Eyebrow(stringResource(R.string.search_lens), color = p.text3)\n        }
+        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(p.accent))
+            Spacer(Modifier.width(8.dp))
+            Eyebrow(stringResource(R.string.search_lens), color = p.text3)
+        }
         Spacer(Modifier.height(8.dp))
         GradientText(
             stringResource(R.string.search_title),
