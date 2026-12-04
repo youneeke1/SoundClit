@@ -25,6 +25,7 @@ data class OwnedPlaylist(val urn: String, val title: String, val trackCount: Int
 
 object SoundCloudGateway {
     private const val API = "https://api.scnative.dev"
+    private val API_HOSTS = listOf(API, "https://api.r1.scnative.dev", "https://api.r2.scnative.dev", "https://api.r3.scnative.dev", "https://api.r4.scnative.dev")
     private val prefs = Preferences.userRoot().node("app/soundclit")
     private val http = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(15))
@@ -38,18 +39,27 @@ object SoundCloudGateway {
 
     private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
     private suspend fun request(path: String, fresh: Boolean = false): JsonElement = withContext(Dispatchers.IO) {
-        val builder = HttpRequest.newBuilder(URI.create(API + path))
-            .timeout(Duration.ofSeconds(45))
-            .header("Accept", "application/json")
-            .header("User-Agent", "SoundClit-Desktop/0.2")
-            .GET()
-        sessionId?.let { builder.header("x-session-id", it) }
-        if (fresh) builder.header("Cache-Control", "no-cache")
-        val response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
-        if (response.statusCode() !in 200..299) {
-            throw IllegalStateException("SoundClit API HTTP ${response.statusCode()}: ${response.body().take(220)}")
+        var lastFailure: Exception? = null
+        for (host in API_HOSTS) {
+            try {
+                val builder = HttpRequest.newBuilder(URI.create(host + path))
+                    .timeout(Duration.ofSeconds(45))
+                    .header("Accept", "application/json")
+                    .header("User-Agent", "SoundClit-Desktop/0.2")
+                    .GET()
+                sessionId?.let { builder.header("x-session-id", it) }
+                if (fresh) builder.header("Cache-Control", "no-cache")
+                val response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
+                if (response.statusCode() in 200..299) return@withContext Json.parseToJsonElement(response.body())
+                val failure = IllegalStateException("SoundClit API HTTP ${response.statusCode()}: ${response.body().take(220)}")
+                if (response.statusCode() in 400..499) throw failure
+                lastFailure = failure
+            } catch (e: Exception) {
+                if (e is IllegalStateException && e.message?.startsWith("SoundClit API HTTP 4") == true) throw e
+                lastFailure = e
+            }
         }
-        Json.parseToJsonElement(response.body())
+        throw IllegalStateException("All SoundClit API nodes failed: ${lastFailure?.message ?: "network unavailable"}", lastFailure)
     }
 
     suspend fun beginLogin(): Pair<String, String> {
@@ -151,7 +161,8 @@ object SoundCloudGateway {
         repeat(100) {
             val root = if (next == null) request("/me/playlists?show_tracks=false&linked_partitioning=true&limit=50&page=$page", true)
                 else {
-                    val path = next!!.removePrefix(API)
+                    val nextUri = URI.create(next!!)
+                    val path = (nextUri.rawPath ?: "/") + (nextUri.rawQuery?.let { "?$it" } ?: "")
                     require(path.startsWith("/me/playlists") || path.startsWith("/playlists")) { "Unexpected playlist cursor" }
                     request(path, true)
                 }
