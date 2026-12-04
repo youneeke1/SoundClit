@@ -633,7 +633,7 @@ object Api {
         }
         val session = sessionId
         return getReadyJson("$API_BASE$path", PagedTracks.serializer(), fresh).also {
-            if (it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.has_more || !it.next_href.isNullOrBlank(), session)
+            if (it.snapshotReady) LibraryPages.save(LibraryPages.ListKind.LIKES, page, it.collection, it.hasMorePages, session)
         }
     }
 
