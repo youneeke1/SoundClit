@@ -118,8 +118,10 @@ fun PlayerBar(controller: MediaController?, videoVisible: Boolean, onExpand: () 
 
     Surface(
         modifier = Modifier.offset { IntOffset(drag.value.roundToInt(), 0) },
+        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         color = barColor.copy(alpha = barColor.alpha * Prefs.footerAlpha),
         contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 3.dp,
     ) {
         Column(
             Modifier
@@ -154,23 +156,23 @@ fun PlayerBar(controller: MediaController?, videoVisible: Boolean, onExpand: () 
                 },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                    Row(Modifier.weight(1f).clickable(onClick = onExpand).padding(horizontal = 12.dp, vertical = 8.dp),
+                    Row(Modifier.weight(1f).clickable(onClick = onExpand).padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        TrackCoverPager(swipe, preview, Modifier.size(40.dp), corner = 4.dp, fade = true, playVideo = videoVisible) { md ->
-                            TrackArtwork(md.artworkUri?.toString(), 40.dp, 4.dp)
+                        TrackCoverPager(swipe, preview, Modifier.size(36.dp), corner = 6.dp, fade = true, playVideo = videoVisible) { md ->
+                            TrackArtwork(md.artworkUri?.toString(), 36.dp, 6.dp)
                         }
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         FadingTrack(swipe, preview.current, Modifier.weight(1f)) { md ->
                             MiniContent(md.formattedTitle, md.artist?.toString().orEmpty(), marquee = swipe.window == null)
                         }
                     }
                     if (isScUrn(currentUrn.orEmpty())) {
                         controller?.currentMediaItem?.toTrackOrNull()?.let { track ->
-                            TrackLikeButton(track, Modifier.size(48.dp), MaterialTheme.colorScheme.primary,
+                            TrackLikeButton(track, Modifier.size(40.dp), MaterialTheme.colorScheme.primary,
                                 MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    IconButton(enabled = !Together.isGuest, onClick = {
+                    IconButton(modifier = Modifier.size(42.dp), enabled = !Together.isGuest, onClick = {
                         controller?.let { if (it.isPlaying) it.pause() else it.play() }
                     }) {
                         Icon(
@@ -196,7 +198,7 @@ private fun MiniProgress() {
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
     val brush = accentBrush()
     Box(
-        Modifier.fillMaxWidth().height(2.dp).drawWithContent {
+        Modifier.fillMaxWidth().height(1.5.dp).drawWithContent {
             drawRect(track)
             drawRect(brush, size = Size(size.width * animatedProgress, size.height))
         },
