@@ -69,7 +69,9 @@ object SoundCloudGateway {
         }
         val state = json["status"]?.jsonPrimitive?.contentOrNull ?: "pending"
         val authError = json["error"]?.jsonPrimitive?.contentOrNull
-        if (state == "error" || !authError.isNullOrBlank()) throw IllegalStateException(authError ?: "SoundCloud sign-in failed")
+        if (state == "failed" || state == "expired" || state == "error" || !authError.isNullOrBlank()) {
+            throw IllegalStateException(authError ?: if (state == "expired") "SoundCloud sign-in link expired" else "SoundCloud sign-in failed")
+        }
         return null
     }
 
