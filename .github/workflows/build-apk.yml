@@ -1,8 +1,11 @@
-name: Build SoundClit APK # retry after collection sync regression fix
+name: Build SoundClit APK
 
 on:
-  workflow_dispatch:
   push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -64,9 +67,11 @@ jobs:
             grep -E "^(e: |error:|Caused by: )" unit-tests.log | head -20 | sed 's/^/::error::/' || true
           fi
 
-      - name: Build Full debug APK
-        run: |
-          ./gradlew --no-daemon --stacktrace assembleFullDebug
+      - name: Lint
+        run: ./gradlew --no-daemon --stacktrace lintFullDebug
+
+      - name: Build debug APKs for both flavors
+        run: ./gradlew --no-daemon --stacktrace assembleFullDebug assembleLiteDebug
 
       - name: Verify APK output
         run: |
