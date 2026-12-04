@@ -5,7 +5,7 @@ on:
   push:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: soundclit-apk-${{ github.ref }}
@@ -81,8 +81,10 @@ jobs:
 
       - name: Verify APK output
         run: |
-          test -s app/build/outputs/apk/lite/debug/app-lite-debug.apk
-          ls -lh app/build/outputs/apk/lite/debug/
+          mkdir -p dist
+          find app/build/outputs/apk -type f -name '*.apk' -size +0c -print -exec cp {} dist/ \;
+          test -n "$(find dist -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          ls -lh dist/
 
       - name: Upload installable APK and source notices
         uses: actions/upload-artifact@v4
@@ -91,7 +93,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           path: |
-            app/build/outputs/apk/lite/debug/*.apk
+            dist/*.apk
             UPSTREAM-LICENSE-MIT.txt
             UPSTREAM-README.md
             UPSTREAM-SOURCE.txt
