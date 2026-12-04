@@ -55,7 +55,14 @@ object Likes {
     fun visible(tracks: List<Track>): List<Track> {
         val edits = changes
         if (edits.isEmpty()) return tracks
-        return (edits.values.toList().asReversed().filter { it.liked }.map { it.track } + tracks)
+        // Только по-настоящему новые лайки поднимаются наверх. Трек, который уже есть
+        // в прогруженном списке, остаётся на своём месте, иначе библиотека после
+        // каждого лайка перестраивалась и выглядела как заново загруженная.
+        val present = tracks.mapTo(HashSet()) { it.urn }
+        val added = edits.values.toList().asReversed()
+            .filter { it.liked && it.urn !in present }
+            .map { it.track }
+        return (added + tracks)
             .filter { edits[it.urn]?.liked != false }.distinctBy { it.urn }
     }
 
