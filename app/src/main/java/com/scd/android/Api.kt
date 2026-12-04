@@ -684,7 +684,7 @@ object Api {
     suspend fun latestRelease(): ReleaseInfo? = withContext(Dispatchers.IO) {
         runCatching {
             val req = Request.Builder()
-                .url("https://api.github.com/repos/okeydw/SoundCloud-Android/releases/latest")
+                .url("https://api.github.com/repos/youneeke1/SoundClit/releases/latest")
                 .header("Accept", "application/vnd.github+json")
                 .cacheControl(CacheControl.FORCE_NETWORK)
                 .build()
@@ -692,7 +692,7 @@ object Api {
                 if (!res.isSuccessful) return@use null
                 val obj = json.parseToJsonElement(res.body?.string() ?: "").jsonObject
                 val tag = obj["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@use null
-                val url = obj["html_url"]?.jsonPrimitive?.contentOrNull ?: "https://github.com/okeydw/SoundCloud-Android/releases"
+                val url = obj["html_url"]?.jsonPrimitive?.contentOrNull ?: "https://github.com/youneeke1/SoundClit/releases"
                 val assets = (obj["assets"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->
                     val a = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
                     val name = a["name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null

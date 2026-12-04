@@ -118,7 +118,7 @@ private fun ImportProgress() {
     }
 }
 
-private const val GUIDE_BASE = "https://github.com/okeydw/SoundCloud-Android/blob/main/docs/import-lang/"
+private const val GUIDE_BASE = "https://github.com/youneeke1/SoundClit/blob/main/docs/import-lang/"
 private val guideLangs = setOf("en", "be", "de", "es", "fr", "ko", "tr", "zh")
 
 private fun guideUrl(ctx: android.content.Context): String {

@@ -43,7 +43,7 @@ data class ListeningActivity(
 object DiscordPresence {
     const val APPLICATION_ID = "1576476045782028410"
 
-    private const val APP_ART = "https://raw.githubusercontent.com/okeydw/SoundCloud-Android/main/docs/icon.png"
+    private const val APP_ART = "https://raw.githubusercontent.com/youneeke1/SoundClit/main/docs/icon.png"
     private val cdnArtwork = Regex("""https://(?:[a-zA-Z0-9-]+\.)*(?:sndcdn\.com|ytimg\.com|scdn\.co)/[a-zA-Z0-9._~/%-]+""")
     private val youtubeId = Regex("[A-Za-z0-9_-]{11}")
 

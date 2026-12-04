@@ -201,7 +201,7 @@ fun SettingsScreen(
                     Triple(R.drawable.ic_soundcloud, stringResource(R.string.website_link), "https://getsoundcloud.app/"),
                     Triple(R.drawable.ic_discord, "Discord", "https://discord.gg/Au3ebtfYu3"),
                     Triple(R.drawable.ic_telegram, "Telegram", "https://t.me/soundcloud_desktop"),
-                    Triple(R.drawable.ic_github_android, "Android · GitHub", "https://github.com/okeydw/SoundCloud-Android"),
+                    Triple(R.drawable.ic_github_android, "Android · GitHub", "https://github.com/youneeke1/SoundClit"),
                     Triple(R.drawable.ic_github_ios, "iOS · GitHub", "https://github.com/okeydw/SoundCloud-IOS"),
                     Triple(R.drawable.ic_github_desktop, "Desktop · GitHub", "https://github.com/zxcloli666/SoundCloud-Desktop"),
                 )

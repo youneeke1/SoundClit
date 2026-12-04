@@ -1,22 +1,48 @@
 # SoundClit
 
-Android SoundCloud client project. The first CI build uses the open-source
-[SoundCloud-Android](https://github.com/okeydw/SoundCloud-Android) project as its
-application base, with SoundClit branding and a separate Android application ID.
+Неофициальный Android-клиент SoundCloud в стиле Liquid Glass / Frutiger Aero.
+База — открытый проект [SoundCloud-Android](https://github.com/okeydw/SoundCloud-Android)
+(MIT, коммит `4b6ce5dd002dab317560070671af8d43dd3f6729`). Исходники лежат в этом
+репозитории целиком, отдельно ничего не скачивается. Брендинг, свой
+`applicationId` и доработки — SoundClit.
 
-## Build APK
+## Версия и артефакт
 
-Open the **Actions** tab and run **Build SoundClit APK**, or push a change to
-this workflow or README. The workflow builds the Full debug APK (glass UI, expanded player, library, settings, and analytics) and publishes it
-as the `SoundClit-Android-APK` artifact.
+Текущая ветка — `0.5.1` (versionCode 17). Имя собранного APK:
+`SoundClit-0.5.1-full-debug.apk`.
 
-The build is currently pinned to upstream commit
-`4b6ce5dd002dab317560070671af8d43dd3f6729`. The upstream MIT license and
-source README are included with the artifact.
+## Сборка
 
-## Current baseline
+CI: **Actions → Build SoundClit APK** (или любой push). Workflow прогоняет
+`testFullDebugUnitTest`, собирает `assembleFullDebug` и выкладывает APK
+артефактом `SoundClit-Android-APK` (скачивание артефакта требует входа в GitHub).
 
-The Full flavor is the primary SoundClit build. It includes the expanded Compose interface, SoundCloud sign-in, playback, library, listening history and statistics, settings, queue and player tools, and offline library/download management. The visual system is customized toward Liquid Glass / Frutiger Aero with sky-blue, aqua, and soft green surfaces.
+Локально нужен Android SDK (compileSdk 35) и JDK 17:
 
+```bash
+echo "sdk.dir=/path/to/Android/Sdk" > local.properties
+./gradlew testFullDebugUnitTest assembleFullDebug
+```
 
-CI uses the Android SDK preinstalled on GitHub-hosted runners and Gradle's setup action.
+Готовый APK: `app/build/outputs/apk/full/debug/`.
+
+## Flavors
+
+| flavor | applicationId | что это |
+| --- | --- | --- |
+| `lite` | `app.soundclit.android` | компактный интерфейс |
+| `full` | `app.soundclit.android.full` | glass-UI, расширенный плеер, библиотека, статистика |
+
+Обе версии могут обмениваться скачанными треками и локальными плейлистами,
+если установлены обе и подписаны одним ключом.
+
+## Зависимость от бэкенда
+
+Клиент работает только через закрытый API `*.scnative.dev`: вход в SoundCloud,
+стриминг, обложки, рекомендации, тексты песен, подписка Star. Исходников
+бэкенда в репозитории нет, без него приложение не работает.
+
+## Лицензия
+
+Код базы распространяется по MIT — текст в `UPSTREAM-LICENSE-MIT.txt`,
+происхождение в `UPSTREAM-SOURCE.txt`, README базы в `UPSTREAM-README.md`.

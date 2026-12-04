@@ -21,8 +21,8 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
 
     <queries>
-        <package android:name="com.scd.android" />
-        <package android:name="com.scd.android.full" />
+        <package android:name="app.soundclit.android" />
+        <package android:name="app.soundclit.android.full" />
         <package android:name="com.discord" />
         <intent>
             <action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />

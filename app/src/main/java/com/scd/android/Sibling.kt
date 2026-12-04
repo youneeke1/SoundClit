@@ -20,8 +20,7 @@ import java.io.File
 import java.io.FileNotFoundException
 
 object Sibling {
-    private const val LITE = "com.scd.android"
-    private const val FULL = "com.scd.android.full"
+    private const val FULL_SUFFIX = ".full"
     private val json = Json { ignoreUnknownKeys = true }
     private val mutex = Mutex()
 
@@ -30,7 +29,14 @@ object Sibling {
     var busy by mutableStateOf(false)
         private set
 
-    fun otherPackage(context: Context): String = if (context.packageName == FULL) LITE else FULL
+    /**
+     * Package of the other edition. Derived from the running package, so it keeps working
+     * after rebranding: app.soundclit.android <-> app.soundclit.android.full.
+     */
+    fun otherPackage(context: Context): String {
+        val self = context.packageName
+        return if (self.endsWith(FULL_SUFFIX)) self.dropLast(FULL_SUFFIX.length) else self + FULL_SUFFIX
+    }
 
     fun authority(pkg: String) = "$pkg.sibling"
 
