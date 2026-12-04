@@ -22,6 +22,10 @@ The Full flavor is the primary SoundClit build. It includes the expanded Compose
 CI uses the Android SDK preinstalled on GitHub-hosted runners and Gradle's setup action.
 
 
+## 0.8.0 interface rebuild
+
+This branch now includes a broader redesign of home, profile, search, collection detail layouts, track rows, navigation, and shared settings surfaces.
+
 ## 0.7.0 redesign
 
 This branch contains the SoundClit liquid-glass refresh, turquoise adaptive launcher branding, and drag-to-preview / release-to-seek waveform behavior.

@@ -1,3 +1,12 @@
+## [0.8.0] SoundClit — complete interface rebuild
+
+- Reworked the track row into a clearer, denser listening list with stronger title hierarchy, current-track state, artwork treatment, and action alignment.
+- Rebuilt the home masthead, profile header, search header, tab dock, detail headers, and settings surfaces around one consistent glass system.
+- Reorganized playlist and album detail heroes into compact editorial layouts instead of centered stacks.
+- Preserved the turquoise primary palette and burgundy theme.
+
+---
+
 ## [0.7.0] SoundClit — Liquid Glass refresh
 
 - Обновлена бирюзовая liquid-glass айдентика и adaptive launcher icon.

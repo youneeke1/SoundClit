@@ -177,34 +177,35 @@ fun PlaylistDetail(playlist: Playlist, offline: Boolean) {
         }
         item(key = "hero") {
             HeroPanel(glow = aura.first()) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CrateStack(playlist.copy(title = title), tracks)
-                    Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        GlassChip(stringResource(if (own != null && !own.savedAlbum) R.string.playlist_label else playlist.kindLabelRes()), icon = R.drawable.ic_music)
-                        if (own?.localOnly == true) {
-                            GlassChip(stringResource(R.string.playlist_local), icon = R.drawable.ic_download)
-                        } else if (own?.isPrivate == true) {
-                            GlassChip(stringResource(R.string.playlist_private), icon = R.drawable.ic_lock)
+                Column(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        CrateStack(playlist.copy(title = title), tracks)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                GlassChip(stringResource(if (own != null && !own.savedAlbum) R.string.playlist_label else playlist.kindLabelRes()), icon = R.drawable.ic_music)
+                                if (own?.localOnly == true) GlassChip(stringResource(R.string.playlist_local), icon = R.drawable.ic_download)
+                                else if (own?.isPrivate == true) GlassChip(stringResource(R.string.playlist_private), icon = R.drawable.ic_lock)
+                            }
+                            Spacer(Modifier.height(9.dp))
+                            GradientText(title, GlassType.title.copy(fontSize = 25.sp), listOf(p.text) + aura, maxLines = 3)
+                            Spacer(Modifier.height(6.dp))
+                            val owner = playlist.user?.username ?: if (own != null && !own.savedAlbum) Prefs.username else null
+                            Text(
+                                listOfNotNull(owner, stringResource(R.string.tracks_count, maxOf(tracks.size, own?.count ?: playlist.track_count))).joinToString(" · "),
+                                style = GlassType.small,
+                                color = p.text2,
+                                maxLines = 2,
+                            )
+                            if (own?.syncing == true) {
+                                Spacer(Modifier.height(8.dp))
+                                GlassChip(stringResource(R.string.playlist_syncing_short), icon = R.drawable.ic_refresh)
+                            }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    GradientText(title, GlassType.hero.copy(textAlign = TextAlign.Center), aura.ifEmpty { listOf(p.text, p.text) }.let { listOf(p.text) + it }, maxLines = 3)
-                    Spacer(Modifier.height(6.dp))
-                    val owner = playlist.user?.username ?: if (own != null && !own.savedAlbum) Prefs.username else null
-                    Text(
-                        listOfNotNull(owner, stringResource(R.string.tracks_count, maxOf(tracks.size, own?.count ?: playlist.track_count))).joinToString(" · "),
-                        style = GlassType.small,
-                        color = p.text2,
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(14.dp))
                     GenreDots(tracks)
-                    if (own?.syncing == true) {
-                        Spacer(Modifier.height(10.dp))
-                        GlassChip(stringResource(R.string.playlist_syncing_short), icon = R.drawable.ic_refresh)
-                    }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(14.dp))
                     WhiteButton(stringResource(R.string.play_all), R.drawable.ic_play, Modifier.fillMaxWidth()) {
                         if (playable.isNotEmpty()) Playback.play(controller, playable, playable.first(), source = playlist.urn, more = whole.takeIf { hasMore || loading })
                     }
@@ -217,21 +218,11 @@ fun PlaylistDetail(playlist: Playlist, offline: Boolean) {
                             }
                         }
                         if (tracks.isNotEmpty() || filter.open) {
-                            IconOrb(
-                                if (filter.open) R.drawable.ic_clear else R.drawable.ic_search,
-                                stringResource(if (filter.open) R.string.cd_clear else R.string.local_search_hint),
-                                size = 48.dp,
-                                active = filter.open,
-                            ) { filter.toggle() }
+                            IconOrb(if (filter.open) R.drawable.ic_clear else R.drawable.ic_search, stringResource(if (filter.open) R.string.cd_clear else R.string.local_search_hint), size = 48.dp, active = filter.open) { filter.toggle() }
                         }
                         if (own == null && !offline) {
                             val liked = LikedPlaylists.isLiked(playlist.urn)
-                            IconOrb(
-                                if (liked) R.drawable.ic_heart_filled else R.drawable.ic_heart,
-                                stringResource(if (liked) R.string.notif_unlike else R.string.notif_like),
-                                size = 48.dp,
-                                active = liked,
-                            ) { scope.launch { LikedPlaylists.toggle(playlist) } }
+                            IconOrb(if (liked) R.drawable.ic_heart_filled else R.drawable.ic_heart, stringResource(if (liked) R.string.notif_unlike else R.string.notif_like), size = 48.dp, active = liked) { scope.launch { LikedPlaylists.toggle(playlist) } }
                         }
                         if (!offline && !playlist.isAlbum) {
                             DownloadAllOrb(playlist.urn, tracks, complete = !hasMore) {

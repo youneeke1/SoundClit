@@ -82,29 +82,34 @@ fun CatalogArtistDetail(id: String) {
         }
         item(key = "hero") {
             HeroPanel(glow = aura.first()) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(124.dp), contentAlignment = Alignment.Center) {
-                        AuraRing(spinning = NowPlaying.isPlaying && tracks.any { it.urn == NowPlaying.urn }, colors = aura, corner = 62.dp, modifier = Modifier.size(124.dp))
+                Column(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+                        AuraRing(spinning = NowPlaying.isPlaying && tracks.any { it.urn == NowPlaying.urn }, colors = aura, corner = 52.dp, modifier = Modifier.size(104.dp))
                         AsyncImage(
                             model = a.avatar_url,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .size(112.dp)
+                                .size(92.dp)
                                 .shadow(24.dp, CircleShape, clip = false, ambientColor = aura.first(), spotColor = aura.first())
                                 .clip(CircleShape)
                                 .background(p.fillTop)
                                 .border(0.75.dp, p.borderHi, CircleShape),
                         )
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Eyebrow(stringResource(R.string.catalog_card), color = p.text3)
-                    Spacer(Modifier.height(4.dp))
-                    GradientText(a.name, GlassType.hero.copy(textAlign = TextAlign.Center), listOf(p.text) + aura, maxLines = 2)
-                    a.country?.takeIf { it.isNotBlank() }?.let {
-                        Spacer(Modifier.height(4.dp))
-                        Text(it, style = GlassType.small, color = p.text2)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Eyebrow(stringResource(R.string.catalog_card), color = p.text3)
+                            Spacer(Modifier.height(6.dp))
+                            GradientText(a.name, GlassType.title.copy(fontSize = 25.sp), listOf(p.text) + aura, maxLines = 3)
+                            a.country?.takeIf { it.isNotBlank() }?.let {
+                                Spacer(Modifier.height(5.dp))
+                                Text(it, style = GlassType.small, color = p.text2)
+                            }
+                        }
                     }
+                    Spacer(Modifier.height(14.dp))
                     Spacer(Modifier.height(10.dp))
                     StatLine(
                         listOfNotNull(
@@ -281,22 +286,26 @@ fun AlbumDetail(id: String) {
         }
         item(key = "hero") {
             HeroPanel(glow = aura.first()) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Artwork(al.cover_url, Modifier.size(180.dp).shadow(28.dp, RoundedCornerShape(20.dp), clip = false, ambientColor = aura.first(), spotColor = aura.first()), corner = 20.dp)
-                    Spacer(Modifier.height(14.dp))
-                    Eyebrow(listOfNotNull(stringResource(albumKindRes(al.type)), al.release_year?.toString()).joinToString(" · "), color = p.text3)
-                    Spacer(Modifier.height(4.dp))
-                    GradientText(al.title, GlassType.title.copy(textAlign = TextAlign.Center), listOf(p.text) + aura, maxLines = 3)
-                    al.primary_artist?.let { pa ->
-                        Spacer(Modifier.height(8.dp))
-                        GlassChip(pa.name, icon = R.drawable.ic_mic, onClick = { nav.push(Screen.CatalogS(pa.id)) })
+                Column(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Artwork(al.cover_url, Modifier.size(116.dp).shadow(22.dp, RoundedCornerShape(18.dp), clip = false, ambientColor = aura.first(), spotColor = aura.first()), corner = 18.dp)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Eyebrow(listOfNotNull(stringResource(albumKindRes(al.type)), al.release_year?.toString()).joinToString(" · "), color = p.text3)
+                            Spacer(Modifier.height(7.dp))
+                            GradientText(al.title, GlassType.title.copy(fontSize = 24.sp), listOf(p.text) + aura, maxLines = 3)
+                            al.primary_artist?.let { pa ->
+                                Spacer(Modifier.height(8.dp))
+                                GlassChip(pa.name, icon = R.drawable.ic_mic, onClick = { nav.push(Screen.CatalogS(pa.id)) })
+                            }
+                        }
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(16.dp))
                     val playable = tracks.filter(Playback::playable)
                     WhiteButton(stringResource(R.string.play_all), R.drawable.ic_play, Modifier.fillMaxWidth()) {
                         if (playable.isNotEmpty()) Playback.play(controller, playable, playable.first(), source = "album:$id")
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(9.dp))
                     AlbumActions("album:catalog:$id", al.title, al.cover_url, SavedAlbumInfo(al.type, primaryArtist = al.primary_artist, year = al.release_year),
                         shuffled = Playback.shuffledFrom("album:$id"), shuffle = { Playback.toggleShuffle(controller, "album:$id", playable) }) { original }
                 }
