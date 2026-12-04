@@ -32,7 +32,37 @@ jobs:
       - name: Run unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace testFullDebugUnitTest
+          set +e
+          ./gradlew --no-daemon --stacktrace testFullDebugUnitTest 2>&1 | tee unit-tests.log
+          status=${PIPESTATUS[0]}
+          exit $status
+
+      - name: Report failing tests
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          found = []
+          for path in glob.glob("app/build/test-results/testFullDebugUnitTest/*.xml"):
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError:
+                  continue
+              for case in root.iter("testcase"):
+                  for tag in ("failure", "error"):
+                      for node in case.findall(tag):
+                          msg = node.get("message") or node.get("type") or ""
+                          msg = " ".join(msg.split())[:300]
+                          found.append(case.get("classname", "?") + "." + case.get("name", "?") + ": " + msg)
+          if found:
+              for line in found[:12]:
+                  print("::error::" + line)
+          else:
+              print("::error::Unit tests failed without test-result XML, dumping compiler errors")
+          PY
+          if ! ls app/build/test-results/testFullDebugUnitTest/*.xml >/dev/null 2>&1; then
+            grep -E "^(e: |error:|Caused by: )" unit-tests.log | head -20 | sed 's/^/::error::/' || true
+          fi
 
       - name: Build Full debug APK
         run: |
