@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -324,10 +325,15 @@ fun StatsDetail() {
     val nav = LocalNav.current
     val controller = LocalController.current
     val p = LocalGlass.current
+    val context = LocalContext.current
     var period by rememberSaveable { mutableStateOf("month") }
     var stats by remember(period) { mutableStateOf<ListeningStats?>(null) }
     var failed by remember(period) { mutableStateOf(false) }
-    LaunchedEffect(period) { runCatching { Api.listeningStats(period) }.onSuccess { stats = it }.onFailure { failed = true } }
+    LaunchedEffect(period) {
+        runCatching { LocalListeningStats.snapshot(context, period) }
+            .onSuccess { stats = it }
+            .onFailure { failed = true }
+    }
     val canAuthor = Prefs.userUrn != null && !Prefs.offline
     var author by rememberSaveable { mutableStateOf(false) }
     var mine by remember { mutableStateOf<AuthorStats?>(null) }
