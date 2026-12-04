@@ -68,8 +68,8 @@ object SoundCloudGateway {
             return json["username"]?.jsonPrimitive?.contentOrNull ?: "SoundCloud account"
         }
         val state = json["status"]?.jsonPrimitive?.contentOrNull ?: "pending"
-        val error = json["error"]?.jsonPrimitive?.contentOrNull
-        if (state == "error" || !error.isNullOrBlank()) error(error ?: "SoundCloud sign-in failed")
+        val authError = json["error"]?.jsonPrimitive?.contentOrNull
+        if (state == "error" || !authError.isNullOrBlank()) throw IllegalStateException(authError ?: "SoundCloud sign-in failed")
         return null
     }
 
