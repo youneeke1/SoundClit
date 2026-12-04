@@ -47,6 +47,7 @@ private fun DesktopShell() {
     var loginRequest by remember { mutableStateOf<String?>(null) }
     var items by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
     var playlists by remember { mutableStateOf<List<OwnedPlaylist>>(emptyList()) }
+    var likedTracks by remember { mutableStateOf<List<MusicItem>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var selectedTrack by remember { mutableStateOf<MusicItem?>(null) }
     val pages = listOf("Home", "Discover", "Search", "Library", "Playlists", "Downloads", "History", "Settings")
@@ -78,7 +79,8 @@ private fun DesktopShell() {
                         page = item
                         when(item) {
                             "Discover" -> runTask("Loading Wave…") { items = SoundCloudGateway.wave() }
-                            "Playlists", "Library" -> if(SoundCloudGateway.hasSession()) runTask("Loading your playlists…") { playlists = SoundCloudGateway.myPlaylists() }
+                            "Playlists" -> if(SoundCloudGateway.hasSession()) runTask("Loading your playlists…") { playlists = SoundCloudGateway.myPlaylists() }
+                            "Library" -> if(SoundCloudGateway.hasSession()) runTask("Loading liked tracks…") { likedTracks = SoundCloudGateway.likedTracks() }
                         }
                     }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(when(item) {
@@ -159,19 +161,34 @@ private fun DesktopShell() {
                             }
                         }
                         "Library", "Playlists" -> {
+                            val showingLiked = page == "Library"
                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                Text("Your SoundCloud playlists", fontSize=21.sp, fontWeight=FontWeight.SemiBold)
+                                Text(if(showingLiked) "Liked tracks" else "Your SoundCloud playlists", fontSize=21.sp, fontWeight=FontWeight.SemiBold)
                                 Spacer(Modifier.weight(1f))
-                                TextButton(enabled=SoundCloudGateway.hasSession()&&!busy, onClick={runTask("Syncing playlists…"){playlists=SoundCloudGateway.myPlaylists()}}){Text("Sync")}
+                                TextButton(enabled=SoundCloudGateway.hasSession()&&!busy, onClick={
+                                    runTask(if(showingLiked) "Syncing liked tracks…" else "Syncing playlists…") {
+                                        if(showingLiked) likedTracks=SoundCloudGateway.likedTracks()
+                                        else playlists=SoundCloudGateway.myPlaylists()
+                                    }
+                                }){Text("Sync")}
                             }
-                            if(!SoundCloudGateway.hasSession()) Text("Connect your SoundCloud account to view private and public owned playlists.", color=Muted)
-                            else LazyColumn { items(playlists,key={it.urn}) { p ->
-                                Column(Modifier.fillMaxWidth().clickable { }.padding(vertical=12.dp)) {
-                                    Text(p.title,fontWeight=FontWeight.SemiBold)
-                                    Text("${p.trackCount} tracks  ·  ${p.sharing}  ·  ${p.urn}",color=Muted,fontSize=12.sp)
+                            if(!SoundCloudGateway.hasSession()) Text("Connect your SoundCloud account to view your library.", color=Muted)
+                            else if(showingLiked) {
+                                if(likedTracks.isEmpty()) Text("No liked tracks loaded yet.", color=Muted)
+                                LazyColumn(Modifier.fillMaxSize()) {
+                                    items(likedTracks,key={it.urn}) { track ->
+                                        TrackRow(track, selectedTrack==track, onClick={ selectedTrack=track })
+                                    }
                                 }
-                                HorizontalDivider(color=Color.White.copy(alpha=.06f))
-                            } }
+                            } else {
+                                LazyColumn(Modifier.fillMaxSize()) { items(playlists,key={it.urn}) { p ->
+                                    Column(Modifier.fillMaxWidth().padding(vertical=12.dp)) {
+                                        Text(p.title,fontWeight=FontWeight.SemiBold)
+                                        Text("${p.trackCount} tracks  ·  ${p.sharing}  ·  ${p.urn}",color=Muted,fontSize=12.sp)
+                                    }
+                                    HorizontalDivider(color=Color.White.copy(alpha=.06f))
+                                } }
+                            }
                         }
                         else -> {
                             Text(page, fontSize=22.sp, fontWeight=FontWeight.SemiBold)
