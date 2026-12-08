@@ -222,6 +222,16 @@ fun FullMain(controller: MediaController?, offlineGuest: Boolean, onSignOut: () 
     }
     LaunchedEffect(Unit) { if (!offlineGuest) Updates.check(context) }
 
+    // Первый запуск: один раз рассказываем про риски прямой синхронизации и
+    // сразу даём вставить токен. Отказ ничего не блокирует — пункт есть в настройках.
+    var cloudIntro by rememberSaveable { mutableStateOf(!Prefs.cloudPrompted) }
+    if (cloudIntro) {
+        com.scd.android.cloud.CloudOnboarding(onLater = {
+            cloudIntro = false
+            Prefs.markCloudPrompted()
+        })
+    }
+
     LaunchedEffect(NowPlaying.openPlayerRequest) {
         if (NowPlaying.openPlayerRequest) {
             nav.player = true

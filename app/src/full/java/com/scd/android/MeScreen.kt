@@ -200,6 +200,14 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
                         if (tab == MeTab.Likes && !offline && list.isNotEmpty()) {
                             DownloadAllOrb("liked", list, complete = !pager.hasMore) { pager.all() }
                         }
+                        if (tab == MeTab.Likes && !guest && !offline) {
+                            IconOrb(R.drawable.ic_refresh, stringResource(R.string.cloud_refresh_cd), size = 44.dp, iconSize = 18.dp) {
+                                scope.launch {
+                                    if (com.scd.android.cloud.Cloud.enabled) com.scd.android.cloud.Cloud.sync(full = true)
+                                    pager.refresh()
+                                }
+                            }
+                        }
                     }
                 }
                 val source = list

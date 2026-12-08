@@ -213,6 +213,14 @@ object Prefs {
         private set
     var waveFresh by mutableStateOf(true)
         private set
+    var cloudSync by mutableStateOf(false)
+        private set
+    var cloudPrompted by mutableStateOf(false)
+        private set
+    var cloudToken by mutableStateOf("")
+        private set
+    var cloudLastSync by mutableStateOf(0L)
+        private set
 
     fun init(context: Context) {
         if (::sp.isInitialized) return
@@ -308,6 +316,10 @@ object Prefs {
         audioOutput = sp.getString("audio_output", "auto") ?: "auto"
         effects = sp.getString("effects", "auto") ?: "auto"
         waveFresh = sp.getBoolean("wave_fresh", true)
+        cloudSync = sp.getBoolean("cloud_sync", false)
+        cloudPrompted = sp.getBoolean("cloud_prompted", false)
+        cloudToken = SecurePrefs.load(sp, "cloud_token") ?: ""
+        cloudLastSync = sp.getLong("cloud_last_sync", 0L)
         if (legacyEq != null) {
             EqPresets.migrate(legacyEq)
             sp.edit().remove("eq_preset").remove("eq_bands").remove("eq_user").remove("eq_hidden").apply()
@@ -411,6 +423,27 @@ object Prefs {
     fun changeScWebToken(value: String) {
         scWebToken = value.trim()
         SecurePrefs.store(sp, "sc_web_token", scWebToken)
+    }
+
+    fun changeCloudSync(value: Boolean) {
+        cloudSync = value
+        sp.edit().putBoolean("cloud_sync", value).apply()
+    }
+
+    fun saveCloudToken(value: String) {
+        cloudToken = value.trim()
+        SecurePrefs.store(sp, "cloud_token", cloudToken.ifEmpty { null })
+    }
+
+    fun markCloudPrompted() {
+        if (cloudPrompted) return
+        cloudPrompted = true
+        sp.edit().putBoolean("cloud_prompted", true).apply()
+    }
+
+    fun saveCloudLastSync(value: Long) {
+        cloudLastSync = value
+        sp.edit().putLong("cloud_last_sync", value).apply()
     }
 
     fun changeLauncherIcon(value: String) {

@@ -110,6 +110,7 @@ private object Sec {
     const val IMPORT_YANDEX = 13
     const val UPLOAD = 14
     const val PRESENCE = 15
+    const val CLOUD = 16
 }
 
 @Composable
@@ -136,6 +137,7 @@ fun SettingsScreen(
         SettingsPage(Sec.STORAGE, stringResource(R.string.tab_storage), stringResource(R.string.settings_storage_sub), painterResource(R.drawable.ic_download), 1),
         SettingsPage(Sec.IMPORT, stringResource(R.string.import_title), stringResource(R.string.import_sub), painterResource(R.drawable.ic_playlist_import), 1),
         SettingsPage(Sec.CAR, stringResource(R.string.car_section), stringResource(R.string.car_section_sub), painterResource(R.drawable.ic_play), 1),
+        SettingsPage(Sec.CLOUD, stringResource(R.string.cloud_row_title), stringResource(R.string.cloud_row_sub), painterResource(R.drawable.ic_refresh), 1),
         SettingsPage(Sec.LINKS, stringResource(R.string.tab_star), stringResource(R.string.settings_links_sub), painterResource(R.drawable.ic_share), 2),
         SettingsPage(Sec.ABOUT, stringResource(R.string.tab_about), stringResource(R.string.settings_system_sub), painterResource(R.drawable.ic_settings), 2),
         SettingsPage(Sec.LOGS, stringResource(R.string.tab_logs), stringResource(R.string.settings_logs_sub), painterResource(R.drawable.ic_history), 2),
@@ -272,6 +274,7 @@ fun SettingsScreen(
                 ExtendedAccessRow { url -> ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
                 AccountSyncHelp { Support.syncGuide(ctx) }
                 SettingsRow(R.drawable.ic_discord, "Discord Rich Presence", stringResource(R.string.presence_summary)) { section = Sec.PRESENCE }
+                SettingsRow(R.drawable.ic_refresh, stringResource(R.string.cloud_row_title), stringResource(R.string.cloud_row_sub)) { section = Sec.CLOUD }
                 SettingsRow(R.drawable.ic_share, stringResource(R.string.link_share_title), stringResource(R.string.link_share_sub)) { showPushQr = true }
                 SettingsRow(R.drawable.ic_user, stringResource(R.string.link_scan_title), stringResource(R.string.link_scan_sub)) { scanQr() }
                 SettingsRow(R.drawable.ic_wave, stringResource(R.string.relay_section), stringResource(R.string.relay_section_sub)) { section = Sec.NETWORK }
@@ -956,6 +959,7 @@ fun SettingsScreen(
             }
 
             Sec.PRESENCE -> SettingsPanel { DiscordPresenceSettings() }
+            Sec.CLOUD -> SettingsPanel { com.scd.android.cloud.CloudSettingsPage() }
             Sec.NETWORK -> SettingsPanel { NetworkSection() }
 
             Sec.CAR -> SettingsPanel { CarSection() }

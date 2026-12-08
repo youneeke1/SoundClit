@@ -28,6 +28,14 @@ object Library {
      */
     internal fun displayLikes(): List<Track> = likedSnapshot?.takeIf { it.session == Api.sessionId }?.tracks.orEmpty()
 
+    /** Лайки, пришедшие из SoundCloud напрямую (см. [com.scd.android.cloud.Cloud]). */
+    internal fun applyCloudLikes(tracks: List<Track>) {
+        val session = Api.sessionId ?: return
+        likedSnapshot = LikedSnapshot(session, tracks, TimeSource.Monotonic.markNow())
+        Likes.replaceAll(tracks, Likes.snapshot())
+        soundprint = Likes.visible(tracks).take(300)
+    }
+
     fun reset() {
         likedSnapshot = null
         likedPlaylists = emptyList()
@@ -139,6 +147,12 @@ object Library {
     }
 
     suspend fun likedPage(page: Int, fresh: Boolean, offline: Boolean): Pair<List<Track>, Boolean> {
+        if (com.scd.android.cloud.Cloud.enabled && com.scd.android.cloud.Cloud.tracks.isNotEmpty()) {
+            if (page == 0 && fresh && !offline) com.scd.android.cloud.Cloud.syncIfStale()
+            val from = page * 50
+            val slice = com.scd.android.cloud.Cloud.tracks.drop(from).take(50)
+            return slice to (from + slice.size < com.scd.android.cloud.Cloud.tracks.size)
+        }
         if (page == 0 && fresh && !offline) return refreshLikes() to false
         if (offline) {
             if (page != 0) return emptyList<Track>() to false

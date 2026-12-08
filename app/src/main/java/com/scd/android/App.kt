@@ -43,6 +43,7 @@ class App : Application(), ImageLoaderFactory {
         FeedCache.init(this)
         LikedArtists.init(this)
         Likes.init(this)
+        com.scd.android.cloud.Cloud.init(this)
         Dislikes.init(this)
         BlockedArtists.init(this)
         Auras.init(this)
