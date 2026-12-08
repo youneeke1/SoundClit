@@ -91,7 +91,7 @@
     <string name="server_down">服务器暂时不可用</string>
     <string name="settings_visual_sub">主题 • 颜色 • 语言</string>
     <string name="settings_storage_sub">下载 • 缓存 • 离线</string>
-    <string name="settings_links_sub">Discord • GitHub • 网站</string>
+    <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">版本 • 设备 • 诊断</string>
     <string name="star_badge">Star</string>
     <string name="new_version">GitHub 上有新版本 %1$s</string>

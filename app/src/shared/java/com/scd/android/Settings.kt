@@ -196,17 +196,7 @@ fun SettingsScreen(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                val links = listOf(
-                    Triple(R.drawable.ic_warning, stringResource(R.string.errors_guide), "https://docs.getsoundcloud.app/fix/errors"),
-                    Triple(R.drawable.ic_soundcloud, stringResource(R.string.website_link), "https://getsoundcloud.app/"),
-                    Triple(R.drawable.ic_discord, "Discord", "https://discord.gg/Au3ebtfYu3"),
-                    Triple(R.drawable.ic_telegram, "Telegram", "https://t.me/soundcloud_desktop"),
-                    Triple(R.drawable.ic_github_android, "Android · GitHub", "https://github.com/youneeke1/SoundClit"),
-                    Triple(R.drawable.ic_github_ios, "iOS · GitHub", "https://github.com/okeydw/SoundCloud-IOS"),
-                    Triple(R.drawable.ic_github_desktop, "Desktop · GitHub", "https://github.com/zxcloli666/SoundCloud-Desktop"),
-                )
-                links.forEachIndexed { index, (icon, label, url) ->
-                    if (index == 2 || index == 4) androidx.compose.material3.HorizontalDivider()
+                listOf(Triple(R.drawable.ic_github_android, "GitHub", "https://github.com/youneeke1/SoundClit")).forEach { (icon, label, url) ->
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -700,9 +690,6 @@ fun SettingsScreen(
                         Prefs.prefetchWifiOnly,
                     ) { Prefs.changePrefetchWifiOnly(it) }
 
-                    Spacer(Modifier.height(12.dp))
-                    SiblingShareBlock()
-
                     Spacer(Modifier.height(16.dp))
                     Button(
                         onClick = {
@@ -960,13 +947,6 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.theme_import), modifier = Modifier.settingsAnchor(stringResource(R.string.theme_import))) }
                 }
 
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.theme_discord),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.clickable { section = Sec.LINKS },
-                )
             }
 
             Sec.EQUALIZER -> SettingsPanel {
@@ -1920,101 +1900,38 @@ private fun Swatch(first: Int, second: Int, selected: Boolean, label: String? = 
 fun SettingsLink(icon: Int, title: String, subtitle: String, onClick: () -> Unit) = SettingsRow(icon, title, subtitle, onClick)
 
 @Composable
-private fun SiblingShareBlock() {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val other = if (ctx.packageName.endsWith(".full")) "Lite" else "Full"
-    val available = remember { Sibling.available(ctx) }
-    val installed = remember { Sibling.installed(ctx) }
-    SettingSwitch(
-        stringResource(R.string.sibling_share, other),
-        stringResource(
-            when {
-                available -> R.string.sibling_share_hint
-                installed -> R.string.sibling_share_key
-                else -> R.string.sibling_share_missing
-            },
-            other,
-        ),
-        Prefs.siblingShare,
-    ) { Prefs.changeSiblingShare(it) }
-    if (Prefs.siblingShare && available) {
-        val result = Sibling.lastImport
-        TextButton(
-            enabled = !Sibling.busy,
-            onClick = {
-                scope.launch {
-                    val r = Sibling.sync(ctx, manual = true)
-                    android.widget.Toast.makeText(
-                        ctx,
-                        if (r == null) ctx.getString(R.string.sibling_failed, other)
-                        else ctx.getString(R.string.sibling_done, r.first, r.second),
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
-                }
-            },
-        ) {
-            Text(stringResource(if (Sibling.busy) R.string.sibling_busy else R.string.sibling_sync_now))
-        }
-        if (result != null) {
-            Text(
-                stringResource(R.string.sibling_done, result.first, result.second),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-}
-
-@Composable
 private fun SupportBlock() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var pick by remember { mutableStateOf<Boolean?>(null) }
+    var open by remember { mutableStateOf(false) }
     Text(stringResource(R.string.support_title), fontWeight = FontWeight.Medium)
     Spacer(Modifier.height(6.dp))
-    SettingsRow(R.drawable.ic_settings, stringResource(R.string.support_app), stringResource(R.string.support_app_sub)) { pick = true }
-    SettingsRow(R.drawable.ic_wave, stringResource(R.string.support_api), stringResource(R.string.support_api_sub)) { pick = false }
-    val app = pick ?: return
-    AppDialog({ pick = null }) {
+    SettingsRow(R.drawable.ic_settings, stringResource(R.string.support_app), stringResource(R.string.support_app_sub)) { open = true }
+    if (!open) return
+    AppDialog({ open = false }) {
         Column(Modifier.padding(24.dp)) {
             Text(
-                stringResource(if (app) R.string.support_app else R.string.support_api),
+                stringResource(R.string.support_app),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                stringResource(if (app) R.string.support_app_hint else R.string.support_api_hint),
+                stringResource(R.string.support_app_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.height(14.dp))
             Button(
                 onClick = {
-                    pick = null
-                    if (app) scope.launch { Support.appIssue(ctx) } else Support.apiIssue(ctx)
+                    open = false
+                    scope.launch { Support.appIssue(ctx) }
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.support_issue)) }
-            Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.OutlinedButton(
-                onClick = {
-                    pick = null
-                    if (app) {
-                        scope.launch {
-                            Support.appDiscord(ctx)
-                            android.widget.Toast.makeText(ctx, ctx.getString(R.string.support_copied), android.widget.Toast.LENGTH_LONG).show()
-                        }
-                    } else {
-                        Support.apiDiscord(ctx)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.support_discord)) }
             Row {
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { pick = null }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) }
             }
         }
     }
@@ -2115,7 +2032,6 @@ private fun androidSettingsFeatures(page: Int): List<SettingsFeature> = when (pa
         SettingsFeature(stringResource(R.string.anon_fallback), stringResource(R.string.anon_fallback_hint)),
         SettingsFeature(stringResource(R.string.auto_cache_likes), stringResource(R.string.auto_cache_likes_hint)),
         SettingsFeature(stringResource(R.string.prefetch_wifi_only), stringResource(R.string.prefetch_wifi_only_hint)),
-        SettingsFeature(stringResource(R.string.sibling_share)),
         SettingsFeature(stringResource(R.string.storage_cache_clear)),
     )
     Sec.ADVANCED -> listOf(

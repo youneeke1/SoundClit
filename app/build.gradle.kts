@@ -13,7 +13,10 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.soundclit.android"
+        applicationId = "app.soundclit.android.full"
+        manifestPlaceholders["iconViolet"] = "true"
+        manifestPlaceholders["iconBlue"] = "false"
+        manifestPlaceholders["iconOrange"] = "false"
         minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode
@@ -33,32 +36,13 @@ android {
         }
     }
 
-    flavorDimensions += "ui"
-    productFlavors {
-        create("lite") {
-            dimension = "ui"
-            isDefault = true
-            manifestPlaceholders["iconViolet"] = "false"
-            manifestPlaceholders["iconBlue"] = "true"
-            manifestPlaceholders["iconOrange"] = "false"
-        }
-        create("full") {
-            dimension = "ui"
-            applicationIdSuffix = ".full"
-            manifestPlaceholders["iconViolet"] = "true"
-            manifestPlaceholders["iconBlue"] = "false"
-            manifestPlaceholders["iconOrange"] = "false"
-        }
-    }
-
     sourceSets {
-        getByName("lite") {
+        getByName("main") {
             java.srcDir("src/shared/java")
             java.srcDir("src/discord/java")
-        }
-        getByName("full") {
-            java.srcDir("src/shared/java")
-            java.srcDir("src/discord/java")
+            java.srcDir("src/full/java")
+            res.srcDir("src/full/res")
+            assets.srcDir("src/discord/assets")
         }
     }
 
@@ -148,11 +132,11 @@ dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("sh.calvin.reorderable:reorderable:2.4.3")
 
-    "fullImplementation"("dev.chrisbanes.haze:haze:1.6.0")
-    "fullImplementation"("androidx.camera:camera-camera2:1.4.2")
-    "fullImplementation"("androidx.camera:camera-lifecycle:1.4.2")
-    "fullImplementation"("androidx.camera:camera-view:1.4.2")
-    "fullImplementation"("com.google.mlkit:barcode-scanning:17.3.0")
+    implementation("dev.chrisbanes.haze:haze:1.6.0")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
     testImplementation("junit:junit:4.13.2")
 }

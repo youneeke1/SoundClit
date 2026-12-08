@@ -21,7 +21,6 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
 
     <queries>
-        <package android:name="app.soundclit.android" />
         <package android:name="app.soundclit.android.full" />
         <package android:name="com.discord" />
         <intent>
@@ -463,12 +462,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
-        <provider
-            android:name=".SiblingProvider"
-            android:authorities="${applicationId}.sibling"
-            android:exported="true"
-            tools:ignore="ExportedContentProvider" />
 
         <service
             android:name=".DownloadService"

@@ -79,13 +79,19 @@ class TrackPager(private val scope: CoroutineScope, private val loader: suspend 
         hasMore = more
     }
 
+    private companion object {
+        const val MAX_PAGES = 10_000
+    }
+
     suspend fun all(): List<Track> = gate.withLock {
         loading = true
         error = null
+        var fetchGuard = 0
         try {
-            var fetched = 0
-            while (hasMore && items.size < 10_000 && fetched++ < 500) appendPage()
-            check(!hasMore) { "The list is too large to load at once" }
+            while (hasMore) {
+                if (fetchGuard++ > MAX_PAGES) check(false) { "The list is too large to load at once" }
+                appendPage()
+            }
             items
         } catch (e: CancellationException) { throw e
         } catch (e: Exception) {

@@ -34,14 +34,7 @@ object Updater {
     private var file: File? = null
 
     fun pick(context: Context, assets: List<ApkAsset>): ApkAsset? {
-        val full = context.packageName.endsWith(".full")
-        val names = assets.filter { !it.name.contains("debug", ignoreCase = true) }
-        return if (full) {
-            names.firstOrNull { it.name.contains("-full", ignoreCase = true) }
-        } else {
-            names.firstOrNull { it.name.contains("-lite", ignoreCase = true) }
-                ?: names.firstOrNull { !it.name.contains("-full", ignoreCase = true) }
-        }
+        return assets.firstOrNull { !it.name.contains("debug", ignoreCase = true) }
     }
 
     private fun dir(context: Context) = File(context.cacheDir, "updates").apply { mkdirs() }

@@ -10,7 +10,4 @@ data class AccountSyncStatus(
     val needsRelogin: Boolean = false,
 ) {
     val retryMinutes: Long? get() = retryInSec?.takeIf { it > 0 }?.let { (it - 1) / 60 + 1 }
-    companion object {
-        const val GUIDE = "https://docs.getsoundcloud.app/fix/sync"
-    }
 }

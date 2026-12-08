@@ -89,7 +89,7 @@
     <string name="server_down">Servers are temporarily down</string>
     <string name="settings_visual_sub">Theme • Colors • Language</string>
     <string name="settings_storage_sub">Downloads • Cache • Offline</string>
-    <string name="settings_links_sub">Discord • GitHub • Website</string>
+    <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Version • Device • Diagnostics</string>
     <string name="star_badge">Star</string>
     <string name="new_version">New version %1$s available on GitHub</string>

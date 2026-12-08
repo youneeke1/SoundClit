@@ -209,8 +209,6 @@ object Prefs {
         private set
     var audioOutput by mutableStateOf("auto")
         private set
-    var siblingShare by mutableStateOf(true)
-        private set
     var effects by mutableStateOf("auto")
         private set
     var waveFresh by mutableStateOf(true)
@@ -308,7 +306,6 @@ object Prefs {
         shuffleOn = sp.getBoolean("shuffle_on", false)
         repeatMode = sp.getInt("repeat_mode", 0)
         audioOutput = sp.getString("audio_output", "auto") ?: "auto"
-        siblingShare = sp.getBoolean("sibling_share", true)
         effects = sp.getString("effects", "auto") ?: "auto"
         waveFresh = sp.getBoolean("wave_fresh", true)
         if (legacyEq != null) {
@@ -424,11 +421,6 @@ object Prefs {
     fun changeAudioOutput(value: String) {
         audioOutput = value
         sp.edit().putString("audio_output", value).apply()
-    }
-
-    fun changeSiblingShare(value: Boolean) {
-        siblingShare = value
-        sp.edit().putBoolean("sibling_share", value).apply()
     }
 
     fun carEqBackup(): String? = sp.getString("car_eq_backup", null)

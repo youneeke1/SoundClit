@@ -91,7 +91,7 @@
     <string name="server_down">Servidores temporalmente caídos</string>
     <string name="settings_visual_sub">Tema • Colores • Idioma</string>
     <string name="settings_storage_sub">Descargas • Caché • Sin conexión</string>
-    <string name="settings_links_sub">Discord • GitHub • Web</string>
+    <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Versión • Dispositivo • Diagnóstico</string>
     <string name="star_badge">Star</string>
     <string name="new_version">Nueva versión %1$s disponible en GitHub</string>

@@ -50,7 +50,7 @@ object LauncherIcons {
 
     private fun alias(id: String) = "com.scd.android.Icon" + id.replaceFirstChar { it.uppercase() }
 
-    fun default(context: Context): String = if (context.packageName.endsWith(".full")) VIOLET else BLUE
+    fun default(context: Context): String = VIOLET
 
     fun current(context: Context): String {
         val pm = context.packageManager

@@ -55,7 +55,7 @@ jobs:
       - name: Run unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace testFullDebugUnitTest
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
       - name: Set up release signing
         id: signing
@@ -85,24 +85,22 @@ jobs:
 
       - name: Build signed release APKs
         if: steps.signing.outputs.signed == 'true'
-        run: ./gradlew --no-daemon --stacktrace assembleFullRelease assembleLiteRelease
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: Build debug APKs without a keystore
         if: steps.signing.outputs.signed != 'true'
-        run: ./gradlew --no-daemon --stacktrace assembleFullDebug assembleLiteDebug
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Collect APK assets
         run: |
           version=$(grep -oP 'appVersionName = "\K[^"]+' app/build.gradle.kts)
           mkdir -p dist
-          for flavor in full lite; do
-            for type in release debug; do
-              src=$(find "app/build/outputs/apk/$flavor/$type" -name '*.apk' -size +0c 2>/dev/null | head -1)
-              [ -n "$src" ] || continue
-              suffix=""
-              [ "$type" = "debug" ] && suffix="-debug"
-              cp "$src" "dist/SoundClit-$version-$flavor$suffix.apk"
-            done
+          for type in release debug; do
+            src=$(find "app/build/outputs/apk/$type" -name '*.apk' -size +0c 2>/dev/null | head -1)
+            [ -n "$src" ] || continue
+            suffix=""
+            [ "$type" = "debug" ] && suffix="-debug"
+            cp "$src" "dist/SoundClit-$version$suffix.apk"
           done
           ls -lh dist/
           test -n "$(find dist -maxdepth 1 -name '*.apk' -print -quit)"

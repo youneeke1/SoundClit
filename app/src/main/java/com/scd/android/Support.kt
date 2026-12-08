@@ -11,10 +11,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 object Support {
-    const val API_ISSUES = "https://github.com/zxcloli666/SoundCloud-Backend/issues/new"
-    const val API_DISCORD = "https://discord.gg/xQcGBP8fGG"
-    const val APP_ISSUES = "https://github.com/youneeke1/SoundClit/issues/new"
-    const val APP_DISCORD = "https://discord.gg/Au3ebtfYu3"
+    const val PROJECT = "https://github.com/youneeke1/SoundClit"
+    const val APP_ISSUES = "$PROJECT/issues/new"
 
     @Volatile
     private var profileUrl: String? = null
@@ -37,7 +35,7 @@ object Support {
         val link = profile()
         return buildJsonObject {
             put("app", context.packageName)
-            put("edition", if (context.packageName.endsWith(".full")) "full" else "lite")
+            put("edition", "stable")
             put("versionName", info?.versionName ?: "")
             put("versionCode", code)
             put("uid", scIdOf(Prefs.userUrn) ?: "")
@@ -81,21 +79,8 @@ object Support {
     suspend fun appIssue(context: Context) {
         val m = pretty(metrics(context))
         val body = "**Что случилось**\n\n\n**Как повторить**\n1. \n\n**Метрика**\n```json\n$m\n```\n"
-        val title = "[" + (if (context.packageName.endsWith(".full")) "Full" else "Lite") + "] "
-        open(context, "$APP_ISSUES?title=${Uri.encode(title)}&body=${Uri.encode(body)}")
+        open(context, "$APP_ISSUES?title=${Uri.encode("[Android] ")}&body=${Uri.encode(body)}")
     }
 
-    suspend fun appDiscord(context: Context) {
-        copy(context, "```json\n" + pretty(metrics(context)) + "\n```")
-        open(context, APP_DISCORD)
-    }
-
-    fun apiIssue(context: Context) {
-        val body = "**Что случилось**\n\n\n**Эндпоинт / хост**\n${Api.API_BASE.removePrefix("https://")} · ${Endpoints.activeNode}\n\n**Клиент**\nSoundCloud Android ${runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""}\n"
-        open(context, "$API_ISSUES?title=${Uri.encode("[Android] ")}&body=${Uri.encode(body)}")
-    }
-
-    fun syncGuide(context: Context) = open(context, AccountSyncStatus.GUIDE)
-
-    fun apiDiscord(context: Context) = open(context, API_DISCORD)
+    fun syncGuide(context: Context) = open(context, PROJECT)
 }

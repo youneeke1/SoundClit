@@ -5,21 +5,11 @@ import android.os.Build
 import android.os.Process
 import dalvik.system.DexClassLoader
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
 import java.io.File
-import java.io.IOException
 
 internal sealed interface PresenceTransfer {
     data object Idle : PresenceTransfer
@@ -30,9 +20,12 @@ internal sealed interface PresenceTransfer {
     data object Unsupported : PresenceTransfer
 }
 
+/**
+ * Модуль Rich Presence лежит в APK готовым архивом на каждый ABI: assets/discord/<abi>.zip.
+ * Никаких сетевых загрузок и чужих реестров — первый запуск не зависит от связи.
+ */
 internal object DiscordModule {
     val transfer = MutableStateFlow<PresenceTransfer>(PresenceTransfer.Idle)
-    private val http by lazy { OkHttpClient.Builder().followSslRedirects(false).build() }
     private var moduleLoader: DexClassLoader? = null
     @Volatile private var loaded: PresenceEngine? = null
 
@@ -48,14 +41,15 @@ internal object DiscordModule {
                     Json.decodeFromString<PresenceCatalog>(it.readText())
                 }
                 val compatible = if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS else Build.SUPPORTED_32_BIT_ABIS
-                val pack = compatible.firstNotNullOfOrNull(catalog.abis::get)
+                val abi = compatible.firstOrNull { it in catalog.abis }
+                val pack = abi?.let(catalog.abis::get)
                 if (pack == null) {
                     transfer.value = PresenceTransfer.Unsupported
                     return@withContext null
                 }
                 val local = PresenceFiles(File(context.noBackupFilesDir, "discord-presence"), pack)
                 local.prune()
-                if (!local.ready()) download(catalog, pack, local)
+                if (!local.ready()) install(context, abi, pack, local)
                 val loader = moduleLoader ?: DexClassLoader(File(local.directory, "presence.jar").absolutePath, context.codeCacheDir.absolutePath,
                     local.directory.absolutePath, context.classLoader).also { moduleLoader = it }
                 loader.loadClass("com.scd.android.DiscordRpc").asSubclass(PresenceEngine::class.java)
@@ -79,45 +73,12 @@ internal object DiscordModule {
         return null
     }
 
-    private const val repository = "okeydw/soundcloud-android-discord"
-
-    private suspend fun download(catalog: PresenceCatalog, pack: PresencePackage, files: PresenceFiles) {
-        require(catalog.sha256.matches(Regex("[0-9a-f]{64}")))
-        val tokenRequest = Request.Builder()
-            .url("https://ghcr.io/token?service=ghcr.io&scope=repository:$repository:pull").build()
-        val token = execute(tokenRequest) { response ->
-            val source = response.body?.source() ?: throw IOException("Empty registry token")
-            if (source.request(65537)) throw IOException("Invalid registry token response")
-            Json.parseToJsonElement(source.readUtf8()).jsonObject["token"]?.jsonPrimitive?.content
-                ?.takeIf { it.isNotBlank() } ?: throw IOException("Missing registry token")
-        }
-        val range = PresenceRange(pack.offset, pack.size, catalog.size)
-        val request = Request.Builder().url("https://ghcr.io/v2/$repository/blobs/sha256:${catalog.sha256}")
-            .header("Authorization", "Bearer $token")
-            .header("Range", range.header)
-            .header("Accept-Encoding", "identity")
-            .build()
+    private fun install(context: Context, abi: String, pack: PresencePackage, files: PresenceFiles) {
         transfer.value = PresenceTransfer.Downloading(0)
-        execute(request) { response ->
-            val body = response.body ?: throw IOException("Empty module response")
-            range.install(response.code, response.header("Content-Range"), body.contentLength(), body.byteStream(), files,
+        context.assets.open("discord/$abi.zip").use { input ->
+            PresenceRange(0, pack.size, pack.size).install(200, null, pack.size, input, files,
                 { percent -> transfer.value = PresenceTransfer.Downloading(percent) },
                 { transfer.value = PresenceTransfer.Checking })
-        }
-    }
-
-    private suspend fun <T> execute(request: Request, read: (Response) -> T): T = coroutineScope {
-        val call = http.newCall(request)
-        val watch = launch(start = CoroutineStart.UNDISPATCHED) {
-            try { awaitCancellation() } finally { call.cancel() }
-        }
-        try {
-            call.execute().use { response ->
-                if (!response.isSuccessful) throw IOException("HTTP " + response.code)
-                read(response)
-            }
-        } finally {
-            watch.cancel()
         }
     }
 }

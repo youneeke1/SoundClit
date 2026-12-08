@@ -36,7 +36,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           set +e
-          ./gradlew --no-daemon --stacktrace testFullDebugUnitTest 2>&1 | tee unit-tests.log
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest 2>&1 | tee unit-tests.log
           status=${PIPESTATUS[0]}
           exit $status
 
@@ -46,7 +46,7 @@ jobs:
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
           found = []
-          for path in glob.glob("app/build/test-results/testFullDebugUnitTest/*.xml"):
+          for path in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
               try:
                   root = ET.parse(path).getroot()
               except ET.ParseError:
@@ -63,15 +63,15 @@ jobs:
           else:
               print("::error::Unit tests failed without test-result XML, dumping compiler errors")
           PY
-          if ! ls app/build/test-results/testFullDebugUnitTest/*.xml >/dev/null 2>&1; then
+          if ! ls app/build/test-results/testDebugUnitTest/*.xml >/dev/null 2>&1; then
             grep -E "^(e: |error:|Caused by: )" unit-tests.log | head -20 | sed 's/^/::error::/' || true
           fi
 
       - name: Lint
-        run: ./gradlew --no-daemon --stacktrace lintFullDebug
+        run: ./gradlew --no-daemon --stacktrace lintDebug
 
-      - name: Build debug APKs for both flavors
-        run: ./gradlew --no-daemon --stacktrace assembleFullDebug assembleLiteDebug
+      - name: Build debug APK
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Verify APK output
         run: |

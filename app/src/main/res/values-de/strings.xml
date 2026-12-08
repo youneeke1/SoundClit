@@ -91,7 +91,7 @@
     <string name="server_down">Server vorübergehend nicht erreichbar</string>
     <string name="settings_visual_sub">Design • Farben • Sprache</string>
     <string name="settings_storage_sub">Downloads • Cache • Offline</string>
-    <string name="settings_links_sub">Discord • GitHub • Website</string>
+    <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Version • Gerät • Diagnose</string>
     <string name="star_badge">Star</string>
     <string name="new_version">Neue Version %1$s auf GitHub verfügbar</string>

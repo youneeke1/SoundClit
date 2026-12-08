@@ -91,7 +91,7 @@
     <string name="server_down">서버가 일시적으로 다운되었습니다</string>
     <string name="settings_visual_sub">테마 • 색상 • 언어</string>
     <string name="settings_storage_sub">다운로드 • 캐시 • 오프라인</string>
-    <string name="settings_links_sub">Discord • GitHub • 웹사이트</string>
+    <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">버전 • 기기 • 진단</string>
     <string name="star_badge">Star</string>
     <string name="new_version">GitHub에 새 버전 %1$s이(가) 있습니다</string>

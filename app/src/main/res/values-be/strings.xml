@@ -91,7 +91,7 @@
     <string name="server_down">Серверы часова недаступныя</string>
     <string name="settings_visual_sub">Тэма • Колеры • Мова</string>
     <string name="settings_storage_sub">Загрузкі • Кэш • Афлайн</string>
-    <string name="settings_links_sub">Discord • GitHub • Сайт</string>
+    <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Версія • Прылада • Дыягностыка</string>
     <string name="star_badge">Star</string>
     <string name="new_version">Даступная новая версія %1$s на GitHub</string>

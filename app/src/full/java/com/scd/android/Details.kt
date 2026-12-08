@@ -161,7 +161,7 @@ fun PlaylistDetail(playlist: Playlist, offline: Boolean) {
         if (live.isNotEmpty() || tracks.isNotEmpty()) tracks = live
     }
     LaunchedEffect(playlist.urn, hasMore, page, loading, filter.active, sorting.order.active) {
-        if (hasMore && !loading && tracks.isNotEmpty() && (tracks.size < 1000 || filter.active || sorting.order.active)) load(page + 1)
+        if (hasMore && !loading && tracks.isNotEmpty()) load(page + 1)
     }
 
     val aura = remember(tracks, p.accent) { auraColors(tracks, p.accent) }
@@ -812,7 +812,7 @@ fun GenreDetail(key: String, label: String, offline: Boolean) {
     val context = LocalContext.current
     val pager = rememberPaged("genre:$key:$offline") { page, fresh -> Library.genrePage(page, fresh, offline) }
     LaunchedEffect(pager.items.size, pager.hasMore, pager.loading) {
-        if (pager.hasMore && pager.error == null && !pager.loading && pager.items.size < 1000) pager.loadMore()
+        if (pager.hasMore && pager.error == null && !pager.loading) pager.loadMore()
     }
     val fromPrint = remember(Library.soundprint, key) { Library.soundprint.filter { genresMatch(it, key) } }
     val tracks = (pager.items.filter { genresMatch(it, key) } + fromPrint).distinctBy { it.urn }

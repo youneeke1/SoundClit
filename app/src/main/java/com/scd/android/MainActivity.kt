@@ -114,19 +114,10 @@ class MainActivity : ComponentActivity() {
         setContent { AppRoot(controllerState.value) }
     }
 
-    private var siblingAt = 0L
 
     override fun onStart() {
         super.onStart()
         Updater.resumeIfReady(this)
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (siblingAt != 0L && now - siblingAt < 60_000L) return
-        siblingAt = now
-        val app = applicationContext
-        App.scope.launch {
-            kotlinx.coroutines.delay(2_500)
-            runCatching { Sibling.sync(app) }
-        }
     }
 
     override fun onDestroy() {

@@ -91,7 +91,7 @@
     <string name="server_down">Sunucular geçici olarak erişilemiyor</string>
     <string name="settings_visual_sub">Tema • Renkler • Dil</string>
     <string name="settings_storage_sub">İndirmeler • Önbellek • Çevrimdışı</string>
-    <string name="settings_links_sub">Discord • GitHub • Web sitesi</string>
+    <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Sürüm • Cihaz • Tanılama</string>
     <string name="star_badge">Star</string>
     <string name="new_version">GitHub\'da yeni sürüm %1$s mevcut</string>
