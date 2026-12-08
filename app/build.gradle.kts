@@ -41,7 +41,6 @@ android {
             java.srcDir("src/shared/java")
             java.srcDir("src/discord/java")
             java.srcDir("src/full/java")
-            res.srcDir("src/full/res")
             assets.srcDir("src/discord/assets")
         }
     }
