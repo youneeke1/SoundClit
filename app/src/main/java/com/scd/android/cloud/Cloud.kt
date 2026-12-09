@@ -10,7 +10,10 @@ import com.scd.android.Logs
 import com.scd.android.Prefs
 import com.scd.android.Track
 import com.scd.android.TrackUser
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -210,12 +213,20 @@ object Cloud {
         private set
 
     private val gate = Mutex()
+    /** Работа идёт отдельно от экрана: закрытие окна или страницы не отменяет её. */
+    private val work = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val json = Json { ignoreUnknownKeys = true }
     private var known = emptySet<Long>()
     private var file: File? = null
     private var userName = ""
 
     val enabled: Boolean get() = Prefs.cloudSync && Prefs.cloudToken.isNotBlank()
+    val saved: Boolean get() = Prefs.cloudToken.isNotBlank()
+
+    /** Запускает задачу в фоновой области: она не умрёт вместе с экраном. */
+    fun start(action: suspend () -> Unit) {
+        work.launch { action() }
+    }
 
     fun init(context: Context) {
         file = File(context.filesDir, "cloud-sync.json")
@@ -233,8 +244,10 @@ object Cloud {
 
     suspend fun connect(raw: String) {
         val token = raw.trim()
+        Logs.add("cloud", "connect pressed, token length ${token.length}")
         if (token.length < 8) {
-            state = CloudState.Error("token")
+            state = CloudState.Error("short")
+            Logs.add("cloud", "connect failed: token is too short")
             return
         }
         state = CloudState.Checking
@@ -250,21 +263,52 @@ object Cloud {
         } catch (e: CloudError) {
             state = if (e.code == 401 || e.code == 403) CloudState.Expired(e.message ?: "HTTP ${e.code}")
             else CloudState.Error(e.message ?: "HTTP ${e.code}")
-            Logs.add("cloud", "connect failed: ${e.message}")
+            Logs.add("cloud", "connect failed: ${e.code} ${e.message}")
         } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
+            if (e is kotlinx.coroutines.CancellationException) {
+                if (state is CloudState.Checking) {
+                    state = if (Prefs.cloudToken.isBlank()) CloudState.NoToken else CloudState.Off
+                }
+                throw e
+            }
             state = CloudState.Error(e.message ?: e.javaClass.simpleName)
-            Logs.add("cloud", "connect failed: ${e.javaClass.simpleName}")
+            Logs.add("cloud", "connect failed: ${e.javaClass.simpleName} ${e.message?.take(80) ?: ""}")
         }
     }
 
-    fun disconnect() {
+    /** Включает синхронизацию по уже сохранённому токену: заново вставлять его не нужно. */
+    suspend fun enable() {
+        if (Prefs.cloudToken.isBlank()) {
+            state = CloudState.NoToken
+            Logs.add("cloud", "enable failed: no token")
+            return
+        }
+        Prefs.changeCloudSync(true)
+        Prefs.markCloudPrompted()
+        state = CloudState.Ready(userName)
+        Logs.add("cloud", "sync turned on")
+        sync(full = true)
+    }
+
+    /** Выключает синхронизацию. Токен остаётся на устройстве, чтобы включить снова одной кнопкой. */
+    fun off() {
+        Prefs.changeCloudSync(false)
+        state = if (Prefs.cloudToken.isBlank()) CloudState.NoToken else CloudState.Off
+        detail = ""
+        Logs.add("cloud", "sync turned off")
+    }
+
+    /** Удаляет сохранённый токен. */
+    fun forget() {
         Prefs.changeCloudSync(false)
         Prefs.saveCloudToken("")
-        state = CloudState.Off
+        userName = ""
+        state = CloudState.NoToken
         detail = ""
-        Logs.add("cloud", "disconnected")
+        Logs.add("cloud", "token deleted")
     }
+
+    fun disconnect() = off()
 
     suspend fun syncIfStale(maxAgeMs: Long = 15 * 60_000L) {
         if (!enabled || Prefs.offline) return

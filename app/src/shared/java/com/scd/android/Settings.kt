@@ -274,7 +274,12 @@ fun SettingsScreen(
                 ExtendedAccessRow { url -> ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
                 AccountSyncHelp { Support.syncGuide(ctx) }
                 SettingsRow(R.drawable.ic_discord, "Discord Rich Presence", stringResource(R.string.presence_summary)) { section = Sec.PRESENCE }
-                SettingsRow(R.drawable.ic_refresh, stringResource(R.string.cloud_row_title), stringResource(R.string.cloud_row_sub)) { section = Sec.CLOUD }
+                SettingsRow(
+                    R.drawable.ic_refresh,
+                    stringResource(R.string.cloud_row_title),
+                    if (com.scd.android.cloud.Cloud.enabled) stringResource(R.string.cloud_status_ready_sub)
+                    else stringResource(R.string.cloud_row_sub),
+                ) { section = Sec.CLOUD }
                 SettingsRow(R.drawable.ic_share, stringResource(R.string.link_share_title), stringResource(R.string.link_share_sub)) { showPushQr = true }
                 SettingsRow(R.drawable.ic_user, stringResource(R.string.link_scan_title), stringResource(R.string.link_scan_sub)) { scanQr() }
                 SettingsRow(R.drawable.ic_wave, stringResource(R.string.relay_section), stringResource(R.string.relay_section_sub)) { section = Sec.NETWORK }
