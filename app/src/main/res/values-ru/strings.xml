@@ -893,6 +893,10 @@
     <string name="cloud_guide">Если вставляешь токен вручную: открой soundcloud.com в браузере на компьютере, войди, открой инструменты разработчика, затем Application → Cookies → soundcloud.com и скопируй значение oauth_token.</string>
     <string name="cloud_sign_in">Войти в SoundCloud</string>
     <string name="cloud_sign_in_hint">Проще всего: войди кнопкой выше — приложение само возьмёт токен. Копировать ничего не нужно.</string>
+    <string name="cloud_web_reload">Обновить</string>
+    <string name="cloud_web_retry">Повторить</string>
+    <string name="cloud_web_browser">Открыть в браузере</string>
+    <string name="cloud_web_error">Страница не открылась. Нажми «Повторить» или открой её в браузере.</string>
     <string name="cloud_token_label">oauth_token</string>
     <string name="cloud_show">Показать</string>
     <string name="cloud_hide">Скрыть</string>
