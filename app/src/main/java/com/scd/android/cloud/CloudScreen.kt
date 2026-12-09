@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.scd.android.Prefs
 import com.scd.android.R
+import com.scd.android.SoundCloudLoginDialog
 import java.text.DateFormat
 import java.util.Date
 
@@ -94,7 +95,12 @@ fun CloudSettingsPage() {
     val saved = Prefs.cloudToken.isNotBlank()
     var token by remember { mutableStateOf("") }
     var intro by remember { mutableStateOf(false) }
+    var login by remember { mutableStateOf(false) }
     if (intro) CloudOnboarding(onLater = { intro = false })
+    if (login) SoundCloudLoginDialog(onDismiss = { login = false }) { value ->
+        login = false
+        Cloud.start { Cloud.connect(value) }
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.cloud_warn), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         Text(stringResource(R.string.cloud_guide), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -129,6 +135,10 @@ fun CloudSettingsPage() {
             }
         }
         Spacer(Modifier.height(4.dp))
+        Button(onClick = { login = true }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+            Text(stringResource(R.string.cloud_sign_in))
+        }
+        Text(stringResource(R.string.cloud_sign_in_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             if (saved) stringResource(R.string.cloud_new_token) else stringResource(R.string.cloud_connect),
             style = MaterialTheme.typography.bodySmall,
@@ -158,6 +168,12 @@ fun CloudSettingsPage() {
 fun CloudOnboarding(onLater: () -> Unit) {
     val busy = Cloud.busy
     var token by remember { mutableStateOf("") }
+    var login by remember { mutableStateOf(false) }
+    if (login) SoundCloudLoginDialog(onDismiss = { login = false }) { value ->
+        login = false
+        Cloud.start { Cloud.connect(value) }
+        onLater()
+    }
     AlertDialog(
         onDismissRequest = { onLater() },
         title = { Text(stringResource(R.string.cloud_onboard_title)) },
@@ -165,6 +181,7 @@ fun CloudOnboarding(onLater: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.cloud_onboard_body), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.cloud_guide), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { login = true }, enabled = !busy) { Text(stringResource(R.string.cloud_sign_in)) }
                 TokenField(token, { token = it }, enabled = !busy)
                 if (busy) Text(stringResource(R.string.cloud_busy, Cloud.progress), style = MaterialTheme.typography.bodySmall)
                 val state = Cloud.state

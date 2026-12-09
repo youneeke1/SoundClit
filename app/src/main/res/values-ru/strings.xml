@@ -890,7 +890,9 @@
     <string name="cloud_row_title">Синхронизация с SoundCloud</string>
     <string name="cloud_row_sub">Лайки и плейлисты через свой токен сессии</string>
     <string name="cloud_warn">Это неофициальный способ: приложение ходит на тот же адрес, что и веб-плеер, с токеном из твоей браузерной сессии. Токен хранится только на этом устройстве в зашифрованном виде. SoundCloud может отозвать токен или изменить адрес в любой момент, и синхронизация может сломаться без предупреждения.</string>
-    <string name="cloud_guide">Где взять токен: открой soundcloud.com в браузере на компьютере, войди, открой инструменты разработчика, затем Application → Cookies → soundcloud.com и скопируй значение oauth_token.</string>
+    <string name="cloud_guide">Если вставляешь токен вручную: открой soundcloud.com в браузере на компьютере, войди, открой инструменты разработчика, затем Application → Cookies → soundcloud.com и скопируй значение oauth_token.</string>
+    <string name="cloud_sign_in">Войти в SoundCloud</string>
+    <string name="cloud_sign_in_hint">Проще всего: войди кнопкой выше — приложение само возьмёт токен. Копировать ничего не нужно.</string>
     <string name="cloud_token_label">oauth_token</string>
     <string name="cloud_show">Показать</string>
     <string name="cloud_hide">Скрыть</string>

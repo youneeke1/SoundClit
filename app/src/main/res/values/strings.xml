@@ -891,7 +891,9 @@
     <string name="cloud_row_title">Sync with SoundCloud</string>
     <string name="cloud_row_sub">Likes and playlists through your own session token</string>
     <string name="cloud_warn">This uses an unofficial SoundCloud endpoint with the token from your browser session. The token is stored encrypted on this device only. SoundCloud may revoke it or change the endpoint at any time, and the feature can break without warning.</string>
-    <string name="cloud_guide">How to get the token: open soundcloud.com in a desktop browser, sign in, open developer tools, then Application → Cookies → soundcloud.com and copy the value of oauth_token.</string>
+    <string name="cloud_guide">If you want to paste the token by hand: open soundcloud.com in a desktop browser, sign in, open developer tools, then Application → Cookies → soundcloud.com and copy the value of oauth_token.</string>
+    <string name="cloud_sign_in">Sign in to SoundCloud</string>
+    <string name="cloud_sign_in_hint">Easiest way: sign in with the button above and the app takes the token itself. No copying needed.</string>
     <string name="cloud_token_label">oauth_token</string>
     <string name="cloud_show">Show</string>
     <string name="cloud_hide">Hide</string>
