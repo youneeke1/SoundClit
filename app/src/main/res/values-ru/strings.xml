@@ -887,6 +887,10 @@
     <string name="cloud_web_retry">Повторить</string>
     <string name="cloud_web_browser">Открыть в браузере</string>
     <string name="cloud_web_error">Страница не открылась. Нажми «Повторить» или открой её в браузере.</string>
+    <string name="cloud_web_loading">Открываю страницу входа SoundCloud…</string>
+    <string name="cloud_web_popup">SoundCloud открыл другую страницу. Она загрузится здесь.</string>
+    <string name="cloud_paste">Вставить из буфера</string>
+    <string name="cloud_paste_empty">В буфере нет токена</string>
     <string name="cloud_web_blank">SoundCloud прислал пустую страницу. Нажми «Повторить» — окно откроет её как другой браузер.</string>
     <string name="cloud_token_label">oauth_token</string>
     <string name="cloud_show">Показать</string>

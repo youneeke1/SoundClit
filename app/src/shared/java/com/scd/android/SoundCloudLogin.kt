@@ -59,10 +59,25 @@ object SoundCloudWebAuth {
      * поэтому при неудаче окно пробует следующий вариант.
      */
     val attempts = listOf(
-        null,
+        // Порядок важен: SoundCloud отдаёт пустую страницу, если в заголовке есть метка
+        // WebView (`; wv`), поэтому первым идёт обычный мобильный Chrome без метки.
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36",
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+        null,
     )
+
+    /** Токен из буфера обмена: `oauth_token=...` или само значение токена. */
+    private val clipToken = Regex("""(?:oauth_token=)?([A-Za-z0-9]{32,64})""")
+
+    /**
+     * Забирает токен из буфера обмена: так его можно перенести из браузера на телефоне.
+     * Возвращает значение или null, если в буфере нет ничего похожего на токен.
+     */
+    fun fromClipboard(context: android.content.Context): String? = runCatching {
+        val cm = context.getSystemService(android.content.ClipboardManager::class.java) ?: return null
+        val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+        clipToken.find(text.trim())?.groupValues?.get(1)
+    }.getOrNull()
 
     fun token(): String? = runCatching {
         sites.firstNotNullOfOrNull { site ->
@@ -124,6 +139,7 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
     var reloads by remember { mutableIntStateOf(0) }
     var attempt by remember { mutableIntStateOf(0) }
     var page by remember { mutableStateOf<WebView?>(null) }
+    var popupHint by remember { mutableStateOf(false) }
     val done = remember { AtomicBoolean(false) }
     val misses = remember { intArrayOf(0) }
 
@@ -148,16 +164,30 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
         blank = false
         loading = true
         misses[0] = 0
+        popupHint = false
         attempt = (attempt + 1) % SoundCloudWebAuth.attempts.size
         reloads++
     }
 
     // Пустую страницу SoundCloud отдаёт без ошибки, поэтому проверяем содержимое сами.
     LaunchedEffect(reloads) {
+        var stuck = 0
         while (!done.get()) {
-            delay(3_000)
+            delay(2_000)
             val view = page ?: continue
-            if (failed || loading) continue
+            if (failed) continue
+            if (loading) {
+                // Страница может зависнуть на загрузке: через 16 секунд предлагаем повторить.
+                stuck++
+                if (stuck >= 8) {
+                    Logs.add("cloud", "web page stuck on load, attempt $attempt")
+                    loading = false
+                    blank = true
+                    failed = true
+                }
+                continue
+            }
+            stuck = 0
             view.evaluateJavascript(INSPECT_JS) { raw ->
                 val size = raw?.trim('"')?.toIntOrNull() ?: 1
                 if (size <= 0 && !done.get() && !failed) {
@@ -207,6 +237,10 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
                                 settings.builtInZoomControls = true
                                 settings.displayZoomControls = false
                                 settings.setSupportZoom(true)
+                                // Кнопки входа через Google и Apple открывают новое окно.
+                                // Без этой настройки они не открываются и страница остаётся белой.
+                                settings.setSupportMultipleWindows(true)
+                                runCatching { settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE }
                                 SoundCloudWebAuth.attempts[attempt]?.let { settings.userAgentString = it }
                                 if (Build.VERSION.SDK_INT in 29..32) {
                                     @Suppress("DEPRECATION")
@@ -218,6 +252,31 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
                                 webChromeClient = object : WebChromeClient() {
                                     override fun onProgressChanged(view: WebView, progress: Int) {
                                         loading = progress < 100
+                                    }
+
+                                    /** Новое окно (вход через Google и Apple) открываем в этом же окне. */
+                                    override fun onCreateWindow(
+                                        view: WebView,
+                                        isDialog: Boolean,
+                                        isUserGesture: Boolean,
+                                        resultMsg: android.os.Message,
+                                    ): Boolean {
+                                        val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
+                                        val popup = WebView(view.context)
+                                        popup.settings.javaScriptEnabled = true
+                                        popup.webViewClient = object : WebViewClient() {
+                                            override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
+                                                val url = request.url.toString()
+                                                Logs.add("cloud", "web popup: ${url.take(80)}")
+                                                popupHint = true
+                                                view.loadUrl(url)
+                                                runCatching { popup.destroy() }
+                                                return true
+                                            }
+                                        }
+                                        transport.webView = popup
+                                        resultMsg.sendToTarget()
+                                        return true
                                     }
                                 }
                                 webViewClient = object : WebViewClient() {
@@ -251,6 +310,13 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
                                         Logs.add("cloud", "web page error: ${error.errorCode}")
                                     }
 
+                                    override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
+                                        if (!request.isForMainFrame) return
+                                        loading = false
+                                        failed = true
+                                        Logs.add("cloud", "web page http ${response.statusCode}")
+                                    }
+
                                     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail?): Boolean {
                                         // Без этой ветки окно остаётся чёрным и не отвечает.
                                         Logs.add("cloud", "web page process gone, restarting")
@@ -277,6 +343,17 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
                             }
                         },
                     )
+                }
+                // Пока страница грузится, в области страницы виден текст, а не белое поле.
+                if (loading && !failed) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(stringResource(R.string.cloud_web_loading), style = MaterialTheme.typography.bodyMedium)
+                        if (popupHint) Text(stringResource(R.string.cloud_web_popup), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 if (failed) {
                     Column(

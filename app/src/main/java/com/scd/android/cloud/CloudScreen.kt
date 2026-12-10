@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.scd.android.Prefs
 import com.scd.android.R
 import com.scd.android.SoundCloudLoginDialog
+import com.scd.android.SoundCloudWebAuth
 import java.text.DateFormat
 import java.util.Date
 
@@ -47,6 +49,20 @@ private fun messageText(state: CloudState): String? = when (state) {
     is CloudState.Expired -> state.message
     is CloudState.Error -> state.message
     else -> null
+}
+
+private fun wrongClipboard(context: android.content.Context) {
+    android.widget.Toast.makeText(context, context.getString(R.string.cloud_paste_empty), android.widget.Toast.LENGTH_SHORT).show()
+}
+
+/** Кнопка переносит токен из буфера обмена: пригодится, если вход был в браузере. */
+@Composable
+private fun PasteButton(onToken: (String) -> Unit) {
+    val context = LocalContext.current
+    TextButton(onClick = {
+        val value = SoundCloudWebAuth.fromClipboard(context)
+        if (value != null) onToken(value) else wrongClipboard(context)
+    }) { Text(stringResource(R.string.cloud_paste)) }
 }
 
 @Composable
@@ -145,6 +161,7 @@ fun CloudSettingsPage() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TokenField(token, { token = it }, enabled = !busy)
+        PasteButton(onToken = { token = it })
         Button(
             onClick = {
                 val value = token.trim()
@@ -183,6 +200,7 @@ fun CloudOnboarding(onLater: () -> Unit) {
                 Text(stringResource(R.string.cloud_guide), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = { login = true }, enabled = !busy) { Text(stringResource(R.string.cloud_sign_in)) }
                 TokenField(token, { token = it }, enabled = !busy)
+                PasteButton(onToken = { token = it })
                 if (busy) Text(stringResource(R.string.cloud_busy, Cloud.progress), style = MaterialTheme.typography.bodySmall)
                 val state = Cloud.state
                 if (state is CloudState.Expired || state is CloudState.Error) {

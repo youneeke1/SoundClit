@@ -103,19 +103,23 @@ internal data class CloudCache(
 /** Достаёт `client_id` веб-плеера: без него api-v2 не отвечает даже с токеном. */
 internal object ClientIds {
     private const val UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36"
-    private val script by lazy { Regex("""https://a-v2\.sndcdn\.com/assets/[A-Za-z0-9._-]+\.js""") }
+    private val script by lazy { Regex("""https://[a-z0-9.-]*sndcdn\.com/assets/[A-Za-z0-9._-]+\.js""") }
     private val id by lazy { Regex("""client_id\s*[:=]\s*["']([A-Za-z0-9]{32})["']""") }
+    /** Страницы, с которых берём список скриптов: первая может ответить заглушкой. */
+    private val pages = listOf("https://soundcloud.com/explore", "https://soundcloud.com/", "https://soundcloud.com/charts/top")
     @Volatile private var cached: String? = null
 
     suspend fun get(http: OkHttpClient, force: Boolean = false): String {
         cached?.takeIf { !force }?.let { return it }
-        val page = fetch(http, "https://soundcloud.com/explore")
-        val scripts = script.findAll(page).map { it.value }.distinct().take(4).toList()
-        for (url in scripts) {
-            val found = id.find(fetch(http, url))?.groupValues?.get(1)
-            if (found != null) {
-                cached = found
-                return found
+        for (page in pages) {
+            val html = runCatching { fetch(http, page) }.getOrNull() ?: continue
+            val scripts = script.findAll(html).map { it.value }.distinct().take(4).toList()
+            for (url in scripts) {
+                val found = id.find(runCatching { fetch(http, url) }.getOrNull().orEmpty())?.groupValues?.get(1)
+                if (found != null) {
+                    cached = found
+                    return found
+                }
             }
         }
         cached?.let { if (!force) return it }
