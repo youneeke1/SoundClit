@@ -898,6 +898,7 @@
     <string name="cloud_web_retry">Try again</string>
     <string name="cloud_web_browser">Open in browser</string>
     <string name="cloud_web_error">The page did not open. Try again, or open it in a browser.</string>
+    <string name="cloud_web_blank">SoundCloud sent back an empty page. Press “Try again” — the window will load it as another browser.</string>
     <string name="cloud_token_label">oauth_token</string>
     <string name="cloud_show">Show</string>
     <string name="cloud_hide">Hide</string>

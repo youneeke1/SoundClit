@@ -5,8 +5,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-val appVersionName = "0.5.7"
-val appVersionCode = 23
+val appVersionName = "0.5.8"
+val appVersionCode = 24
 
 android {
     namespace = "com.scd.android"

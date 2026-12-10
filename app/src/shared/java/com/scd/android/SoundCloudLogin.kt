@@ -54,6 +54,16 @@ object SoundCloudWebAuth {
     private val ownHosts = listOf("soundcloud.com", "sndcdn.com", "snd.sc", "soundcloud.app.goo.gl")
     private val sites = listOf("https://soundcloud.com", "https://secure.soundcloud.com", "https://api-auth.soundcloud.com")
 
+    /**
+     * Адреса для попыток входа. SoundCloud отдаёт разную вёрстку разным браузерам,
+     * поэтому при неудаче окно пробует следующий вариант.
+     */
+    val attempts = listOf(
+        null,
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+    )
+
     fun token(): String? = runCatching {
         sites.firstNotNullOfOrNull { site ->
             CookieManager.getInstance().getCookie(site)
@@ -85,11 +95,23 @@ object SoundCloudWebAuth {
     }
 }
 
+private const val INSPECT_JS = """
+(function () {
+  var b = document.body;
+  if (!b) return '0';
+  var text = (b.innerText || '').replace(/\s+/g, '').length;
+  var fields = document.querySelectorAll('input, form, button, a').length;
+  return String(text + fields);
+})()
+"""
+
 /**
  * Окно входа в SoundCloud.
  *
- * Окно само переживает сбои страницы: если WebView умер или страница не открылась,
- * показывается кнопка «Повторить», а не пустой чёрный экран.
+ * Окно не оставляет пользователя с пустой белой страницей: если страница не открылась,
+ * осталась пустой или WebView умер, показываются «Повторить» и «Открыть в браузере».
+ * «Повторить» пробует другой заголовок браузера — SoundCloud отдаёт разную вёрстку
+ * телефону, обычному Chrome и компьютеру.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -98,8 +120,12 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
     val context = LocalContext.current
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
+    var blank by remember { mutableStateOf(false) }
     var reloads by remember { mutableIntStateOf(0) }
+    var attempt by remember { mutableIntStateOf(0) }
+    var page by remember { mutableStateOf<WebView?>(null) }
     val done = remember { AtomicBoolean(false) }
+    val misses = remember { intArrayOf(0) }
 
     fun take() {
         val token = SoundCloudWebAuth.token() ?: return
@@ -119,8 +145,33 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
 
     fun restart() {
         failed = false
+        blank = false
         loading = true
+        misses[0] = 0
+        attempt = (attempt + 1) % SoundCloudWebAuth.attempts.size
         reloads++
+    }
+
+    // Пустую страницу SoundCloud отдаёт без ошибки, поэтому проверяем содержимое сами.
+    LaunchedEffect(reloads) {
+        while (!done.get()) {
+            delay(3_000)
+            val view = page ?: continue
+            if (failed || loading) continue
+            view.evaluateJavascript(INSPECT_JS) { raw ->
+                val size = raw?.trim('"')?.toIntOrNull() ?: 1
+                if (size <= 0 && !done.get() && !failed) {
+                    misses[0]++
+                    if (misses[0] >= 2) {
+                        Logs.add("cloud", "web page is empty, attempt $attempt")
+                        blank = true
+                        failed = true
+                    }
+                } else {
+                    misses[0] = 0
+                }
+            }
+        }
     }
 
     Dialog(
@@ -150,15 +201,20 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
                                 setBackgroundColor(android.graphics.Color.WHITE)
                                 settings.javaScriptEnabled = true
                                 settings.domStorageEnabled = true
+                                settings.databaseEnabled = true
                                 settings.useWideViewPort = true
                                 settings.loadWithOverviewMode = true
-                                settings.userAgentString = GoogleAuth.MOBILE_UA
+                                settings.builtInZoomControls = true
+                                settings.displayZoomControls = false
+                                settings.setSupportZoom(true)
+                                SoundCloudWebAuth.attempts[attempt]?.let { settings.userAgentString = it }
                                 if (Build.VERSION.SDK_INT in 29..32) {
                                     @Suppress("DEPRECATION")
                                     settings.forceDark = android.webkit.WebSettings.FORCE_DARK_OFF
                                 }
                                 CookieManager.getInstance().setAcceptCookie(true)
                                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                                Logs.add("cloud", "web sign-in window opened, attempt $attempt")
                                 webChromeClient = object : WebChromeClient() {
                                     override fun onProgressChanged(view: WebView, progress: Int) {
                                         loading = progress < 100
@@ -180,10 +236,7 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
 
                                     override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                                         loading = true
-                                        if (!SoundCloudWebAuth.isOwn(url) && !url.isNullOrBlank()) {
-                                            // Ушли с SoundCloud на чужую страницу (вход через Google и т.п.) — оставляем как есть.
-                                            loading = false
-                                        }
+                                        Logs.add("cloud", "web page: ${url?.take(80)}")
                                     }
 
                                     override fun onPageFinished(view: WebView, url: String?) {
@@ -205,15 +258,18 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
                                             (view.parent as? android.view.ViewGroup)?.removeView(view)
                                             view.destroy()
                                         }
+                                        page = null
                                         failed = true
                                         loading = false
                                         return true
                                     }
                                 }
+                                page = this
                                 loadUrl(SoundCloudWebAuth.LOGIN_URL)
                             }
                         },
                         onRelease = { view ->
+                            if (page === view) page = null
                             runCatching {
                                 view.stopLoading()
                                 view.loadUrl("about:blank")
@@ -228,7 +284,10 @@ fun SoundCloudLoginDialog(onDismiss: () -> Unit, onToken: (String) -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(stringResource(R.string.cloud_web_error), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(if (blank) R.string.cloud_web_blank else R.string.cloud_web_error),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                         Button(onClick = { restart() }) { Text(stringResource(R.string.cloud_web_retry)) }
                         OutlinedButton(onClick = {
                             runCatching {
