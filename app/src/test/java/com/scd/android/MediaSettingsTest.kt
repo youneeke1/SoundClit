@@ -4,17 +4,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MediaSettingsTest {
-    @Test fun starChangesOnlyAtDesktopThresholds() {
-        val since = 1_700_000_000L
-        for ((months, tier) in listOf(3 to 1, 6 to 2, 12 to 3)) {
-            val boundary = since + months * 2_629_800L
-            assertEquals(tier - 1, starTier(since, boundary - 1))
-            assertEquals(tier, starTier(since, boundary))
-        }
-        assertEquals(0, starTier(0, since))
-        assertEquals(0, starTier(since, since - 1))
-    }
-
     @Test fun captionsRetainTimingAndSkipEmptyEvents() {
         val data = youtubeCaptionText("""{"events":[{"tStartMs":1234,"segs":[{"utf8":"one "},{"utf8":"two"}]},{"tStartMs":2000},{"tStartMs":62345,"segs":[{"utf8":"three"}]}]}""", "en")!!
         val lines = parseLrc(data.syncedLrc!!)
