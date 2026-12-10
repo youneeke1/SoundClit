@@ -682,11 +682,6 @@ object Prefs {
         pinsRevision++
     }
 
-    fun starDates(urn: String) = sp.getLong("star_since_$urn", 0L) to sp.getLong("star_until_$urn", 0L)
-    fun saveStarDates(urn: String, since: Long, until: Long) {
-        sp.edit().putLong("star_since_$urn", since).putLong("star_until_$urn", until).apply()
-    }
-
     internal fun audioMeasurement(key: String): String? = sp.getString("audio_measure_v1_$key", null)
     internal fun saveAudioMeasurement(key: String, value: String) {
         sp.edit().putString("audio_measure_v1_$key", value).apply()

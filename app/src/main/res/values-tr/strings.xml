@@ -93,7 +93,6 @@
     <string name="settings_storage_sub">İndirmeler • Önbellek • Çevrimdışı</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Sürüm • Cihaz • Tanılama</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">GitHub\'da yeni sürüm %1$s mevcut</string>
     <string name="tab_logs">Günlükler</string>
     <string name="settings_logs_sub">Ağ • Oynatma</string>
@@ -105,8 +104,6 @@
     <string name="tab_visual">Görünüm</string>
     <string name="tab_storage">Depolama</string>
     <string name="tab_about">Hakkında</string>
-    <string name="star_active">Star etkin</string>
-    <string name="star_inactive">Star etkin değil</string>
     <string name="storage_downloaded">İndirilen parçalar</string>
     <string name="storage_used_tracks">Parçalar</string>
     <string name="storage_other">Diğer</string>
@@ -486,12 +483,6 @@
     <string name="day_fri">Cu</string>
     <string name="day_sat">Ct</string>
     <string name="day_sun">Pz</string>
-    <string name="aura_title">Profil aurası</string>
-    <string name="aura_sub">Profilinin rengi</string>
-    <string name="aura_hint">Diğerleri profilinizde, burada ve Desktop\'ta görür</string>
-    <string name="aura_star_only">Aura bir Star özelliğidir</string>
-    <string name="aura_custom">Kendi rengin</string>
-    <string name="aura_failed">Aura kaydedilemedi</string>
     <string name="relay_volume_ok">64 KB geçiyor · %1$d kbit/sn</string>
     <string name="relay_volume_cut">%1$d KB sonra kesiliyor — kısıtlı</string>
     <string name="relay_volume_tamper">Veri yolda değiştiriliyor</string>
@@ -823,7 +814,6 @@
     <string name="skip_edge_silence">Sessizliği atla</string>
     <string name="errors_guide">Hata rehberi</string>
     <string name="copy_profile_link">Profil bağlantısını kopyala</string>
-    <string name="star_valid_until">Star bitiş tarihi · %1$s</string>
     <string name="quality_sq_label">Veri tasarrufu · SQ</string>
     <string name="quality_hq_label">İyi · HQ</string>
     <string name="quality_uq_label">En yüksek · UQ</string>

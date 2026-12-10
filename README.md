@@ -1,15 +1,12 @@
 # SoundClit
 
 Неофициальный Android-клиент SoundCloud в стиле Liquid Glass / Frutiger Aero.
-База — открытый проект [SoundCloud-Android](https://github.com/okeydw/SoundCloud-Android)
-(MIT, коммит `4b6ce5dd002dab317560070671af8d43dd3f6729`). Исходники лежат в этом
-репозитории целиком, отдельно ничего не скачивается. Брендинг, свой
-`applicationId` и доработки — SoundClit.
+Свой брендинг, свой `applicationId` и свои доработки.
 
 ## Версия и артефакт
 
-Текущая ветка — `0.5.1` (versionCode 17). Имя собранного APK:
-`SoundClit-0.5.1-full-debug.apk`.
+Текущая версия — 0.5.9 (versionCode 25). Имя собранного APK:
+`SoundClit-0.5.9-full-debug.apk`.
 
 ## Сборка
 
@@ -39,21 +36,21 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ## Зависимость от бэкенда
 
 Клиент работает только через закрытый API `*.scnative.dev`: вход в SoundCloud,
-стриминг, обложки, рекомендации, тексты песен, подписка Star. Исходников
-бэкенда в репозитории нет, без него приложение не работает.
+стриминг, обложки, рекомендации и тексты песен. Исходников бэкенда в
+репозитории нет, без него приложение не работает.
 
 ## Релизы
 
 Релиз собирает workflow `.github/workflows/release.yml` по тегу:
 
 ```bash
-git tag v0.5.1 && git push origin v0.5.1
+git tag v0.5.9 && git push origin v0.5.9
 ```
 
 Он проверяет, что тег совпадает с `appVersionName`, прогоняет тесты, собирает
 оба флейвора и прикладывает к релизу `SoundClit-<версия>-full.apk`,
-`SoundClit-<версия>-lite.apk`, `SHA256SUMS.txt` и тексты лицензий. Релиз
-создаётся черновиком — публикуется вручную.
+`SoundClit-<версия>-lite.apk` и `SHA256SUMS.txt`. Релиз создаётся черновиком —
+публикуется вручную.
 
 Апдейтер в приложении смотрит только опубликованные релизы и только ассеты без
 `-debug` в имени, поэтому debug-сборки не будут предлагаться как обновление.
@@ -80,8 +77,3 @@ keytool -genkeypair -keystore release.keystore -alias soundclit \
 Подпись должна быть неизменной между версиями: с другим ключом обновление
 поверх старой установки не встанет, а обмен между Lite и Full перестанет
 работать — Android сверяет подписи.
-
-## Лицензия
-
-Код базы распространяется по MIT — текст в `UPSTREAM-LICENSE-MIT.txt`,
-происхождение в `UPSTREAM-SOURCE.txt`, README базы в `UPSTREAM-README.md`.

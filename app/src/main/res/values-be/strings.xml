@@ -93,7 +93,6 @@
     <string name="settings_storage_sub">Загрузкі • Кэш • Афлайн</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Версія • Прылада • Дыягностыка</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">Даступная новая версія %1$s на GitHub</string>
     <string name="tab_logs">Логі</string>
     <string name="settings_logs_sub">Сетка • Прайграванне</string>
@@ -105,8 +104,6 @@
     <string name="tab_visual">Візуал</string>
     <string name="tab_storage">Сховішча</string>
     <string name="tab_about">Пра сістэму</string>
-    <string name="star_active">Star актыўная</string>
-    <string name="star_inactive">Star не актыўная</string>
     <string name="storage_downloaded">Спампаваныя трэкі</string>
     <string name="storage_used_tracks">Трэкі</string>
     <string name="storage_other">Іншае</string>
@@ -486,12 +483,6 @@
     <string name="day_fri">Пт</string>
     <string name="day_sat">Сб</string>
     <string name="day_sun">Нд</string>
-    <string name="aura_title">Аўра профілю</string>
-    <string name="aura_sub">Колер твайго профілю</string>
-    <string name="aura_hint">Яе бачаць іншыя ў вашым профілі — тут і ў Desktop</string>
-    <string name="aura_star_only">Аўра даступная са Star</string>
-    <string name="aura_custom">Свой колер</string>
-    <string name="aura_failed">Не ўдалося захаваць аўру</string>
     <string name="relay_volume_ok">64 КБ праходзіць · %1$d кбіт/с</string>
     <string name="relay_volume_cut">Абрыў пасля %1$d КБ — рэжацца</string>
     <string name="relay_volume_tamper">Даныя падмяняюцца па дарозе</string>
@@ -823,7 +814,6 @@
     <string name="skip_edge_silence">Прапускаць цішыню</string>
     <string name="errors_guide">Даведнік па памылках</string>
     <string name="copy_profile_link">Скапіяваць спасылку на профіль</string>
-    <string name="star_valid_until">Star да %1$s</string>
     <string name="quality_sq_label">Эканомія · SQ</string>
     <string name="quality_hq_label">Добрая · HQ</string>
     <string name="quality_uq_label">Максімум · UQ</string>

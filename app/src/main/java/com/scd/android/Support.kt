@@ -41,7 +41,6 @@ object Support {
             put("uid", scIdOf(Prefs.userUrn) ?: "")
             put("username", Prefs.username ?: "")
             put("profile", link ?: "")
-            put("star", Prefs.star)
             put("device", "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
             put("android", "${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})")
             put("abi", android.os.Build.SUPPORTED_ABIS.firstOrNull() ?: "")

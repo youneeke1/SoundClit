@@ -143,7 +143,7 @@ fun HeroPanel(
 }
 
 @Composable
-fun AuraRing(spinning: Boolean, colors: List<Color>, corner: Dp, modifier: Modifier = Modifier) {
+fun GlowRing(spinning: Boolean, colors: List<Color>, corner: Dp, modifier: Modifier = Modifier) {
     val fx = LocalFx.current
     val angle = if (spinning && fx.idle) {
         rememberInfiniteTransition(label = "ring").animateFloat(0f, 360f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "ringA")

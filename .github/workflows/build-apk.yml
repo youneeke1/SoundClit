@@ -88,6 +88,3 @@ jobs:
           retention-days: 30
           path: |
             dist/*.apk
-            UPSTREAM-LICENSE-MIT.txt
-            UPSTREAM-README.md
-            UPSTREAM-SOURCE.txt

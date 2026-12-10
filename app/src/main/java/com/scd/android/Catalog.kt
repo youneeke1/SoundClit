@@ -180,9 +180,6 @@ data class ListeningStats(
 )
 
 @Serializable
-data class AuraInfo(val aura_id: String? = null, val custom_hex: String? = null)
-
-@Serializable
 data class BlockedArtist(
     val kind: String = "user",
     val id: String = "",

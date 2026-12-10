@@ -136,14 +136,13 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
     }
 
     val p = LocalGlass.current
-    val mine = if (guest) null else userAuraColors(Auras.mine)
-    val aura = remember(Library.soundprint, p.accent, mine) { mine ?: auraColors(Library.soundprint, p.accent) }
+    val aura = remember(Library.soundprint, p.accent) { auraColors(Library.soundprint, p.accent) }
     val listState = MeMemory.scroll.getOrPut("${tab.name}:$guest") { androidx.compose.foundation.lazy.LazyListState() }
     ProfileList(listState, aura, bottomPadding = 16.dp) {
         item(key = "hero", contentType = "hero") {
             Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(top = 10.dp, bottom = 16.dp)) {
                 MeHero(
-                    guest = guest, aura = aura, customAura = mine != null,
+                    guest = guest, aura = aura,
                     onPlay = { playMix() },
                     onMenu = { if (guest) showMenu = true else nav.push(Screen.SettingsS) },
                 )
@@ -314,20 +313,18 @@ fun MeScreen(offline: Boolean, onSignOut: () -> Unit, guest: Boolean) {
 }
 
 @Composable
-private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPlay: () -> Unit, onMenu: () -> Unit) {
+private fun MeHero(guest: Boolean, aura: List<Color>, onPlay: () -> Unit, onMenu: () -> Unit) {
     val p = LocalGlass.current
     val nav = LocalNav.current
     val playlists = LocalPlaylists.visible.size + Library.likedPlaylists.distinctBy { it.urn }.size
-    var auraOpen by remember { mutableStateOf(false) }
-    if (auraOpen) AuraPickerDialog(onDismiss = { auraOpen = false })
     HeroPanel(glow = aura.first().copy(alpha = .55f), shadow = 0.dp) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(84.dp).then(if (!guest && !Prefs.offline) Modifier.pressable { auraOpen = true } else Modifier),
+                    Modifier.size(84.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (Prefs.star || customAura) AuraRing(spinning = NowPlaying.isPlaying || customAura, colors = if (customAura) aura else listOf(p.accent) + aura, corner = 26.dp, modifier = Modifier.size(84.dp))
+                    GlowRing(spinning = NowPlaying.isPlaying, colors = listOf(p.accent) + aura, corner = 26.dp, modifier = Modifier.size(84.dp))
                     Box(
                         Modifier
                             .size(76.dp)
@@ -351,7 +348,6 @@ private fun MeHero(guest: Boolean, aura: List<Color>, customAura: Boolean, onPla
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (Prefs.star && !guest) StarBadge()
                         if (guest) GlassChip(stringResource(R.string.me_guest), icon = R.drawable.ic_no_wifi)
                     }
                     Spacer(Modifier.height(4.dp))

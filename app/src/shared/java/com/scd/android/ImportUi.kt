@@ -118,27 +118,6 @@ private fun ImportProgress() {
     }
 }
 
-private const val GUIDE_BASE = "https://github.com/youneeke1/SoundClit/blob/main/docs/import-lang/"
-private val guideLangs = setOf("en", "be", "de", "es", "fr", "ko", "tr", "zh")
-
-private fun guideUrl(ctx: android.content.Context): String {
-    val lang = ctx.resources.configuration.locales[0].language
-    val file = when {
-        lang == "ru" -> "import.md"
-        lang in guideLangs -> "import.$lang.md"
-        else -> "import.en.md"
-    }
-    return GUIDE_BASE + file
-}
-
-@Composable
-private fun GuideLink(anchor: String? = null) {
-    val ctx = LocalContext.current
-    TextButton(onClick = { openInDefaultBrowser(ctx, guideUrl(ctx) + (anchor?.let { "#$it" } ?: "")) }) {
-        Text(stringResource(R.string.import_guide), modifier = Modifier.settingsAnchor(stringResource(R.string.import_guide)))
-    }
-}
-
 private fun openInDefaultBrowser(context: android.content.Context, url: String) {
     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
         .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
@@ -173,7 +152,6 @@ fun ImportSection(accounts: @Composable () -> Unit) {
 
     Text(stringResource(R.string.import_link_title), modifier = Modifier.settingsAnchor(stringResource(R.string.import_link_title)), fontWeight = FontWeight.Medium)
     Hint(stringResource(R.string.import_link_hint))
-    GuideLink()
     Spacer(Modifier.height(4.dp))
     OutlinedTextField(
         value = link,
@@ -314,7 +292,6 @@ fun SpotifyAccountSection() {
     }
 
     if (linked) AccountCard(ExternalAccounts.spotify) else Hint(stringResource(R.string.import_sp_hint))
-    GuideLink("spotify")
     Spacer(Modifier.height(8.dp))
     OutlinedTextField(
         value = clientId,
@@ -392,7 +369,6 @@ fun YouTubeAccountSection() {
         }
     }
 
-    GuideLink("youtube")
     if (!linked) {
         Hint(stringResource(R.string.import_g_hint))
         Spacer(Modifier.height(8.dp))
@@ -500,7 +476,6 @@ fun YandexAccountSection() {
             accept(t)
         }
     }
-    GuideLink("yandex-music")
     if (!linked) {
         Hint(stringResource(R.string.import_ym_steps))
         Spacer(Modifier.height(8.dp))

@@ -546,7 +546,6 @@ fun ArtistDetail(urn: String, offline: Boolean) {
     LaunchedEffect(urn, offline) {
         if (!offline) {
             launch { Follows.load(urn) }
-            launch { Auras.load(urn) }
         }
     }
 
@@ -565,18 +564,17 @@ fun ArtistDetail(urn: String, offline: Boolean) {
         Artist(urn = urn, username = it.username, avatar_url = it.avatar_url)
     }
     val playlists = profile.playlists
-    val userAura = userAuraColors(Auras.of(urn))
-    val aura = remember(tracks, p.accent, userAura) { userAura ?: auraColors(tracks, p.accent) }
+    val aura = remember(tracks, p.accent) { auraColors(tracks, p.accent) }
     val catalog = remember(tracks) { if (offline) null else CatalogRepo.findCatalogFor(urn, tracks) }
 
     val profileScroll = androidx.compose.foundation.lazy.rememberLazyListState()
-    ProfileList(profileScroll, userAura.orEmpty()) {
+    ProfileList(profileScroll, aura) {
         item(key = "top") { ScreenTop(null, onBack = { nav.pop() }) }
         item(key = "hero") {
-            HeroPanel(glow = if (userAura != null) aura.first().copy(alpha = .55f) else aura.first()) {
+            HeroPanel(glow = aura.first()) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.size(124.dp), contentAlignment = Alignment.Center) {
-                        AuraRing(spinning = userAura != null || (NowPlaying.isPlaying && NowPlaying.artistUrn == urn), colors = aura, corner = 62.dp, modifier = Modifier.size(124.dp))
+                        GlowRing(spinning = NowPlaying.isPlaying && NowPlaying.artistUrn == urn, colors = aura, corner = 62.dp, modifier = Modifier.size(124.dp))
                         AsyncImage(
                             model = Api.artworkUrl(artist?.avatar_url, "t300x300"),
                             contentDescription = null,

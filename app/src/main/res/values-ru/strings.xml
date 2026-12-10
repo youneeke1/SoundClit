@@ -90,7 +90,6 @@
     <string name="settings_storage_sub">Загрузки • Кэш • Офлайн</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Версия • Устройство • Диагностика</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">Доступна новая версия %1$s на GitHub</string>
     <string name="tab_logs">Логи</string>
     <string name="settings_logs_sub">Сеть • Воспроизведение</string>
@@ -102,8 +101,6 @@
     <string name="tab_visual">Визуал</string>
     <string name="tab_storage">Хранилище</string>
     <string name="tab_about">О системе</string>
-    <string name="star_active">Star активна</string>
-    <string name="star_inactive">Star не активна</string>
     <string name="storage_downloaded">Скачанные треки</string>
     <string name="storage_used_tracks">Треки</string>
     <string name="storage_other">Другое</string>
@@ -487,12 +484,6 @@
     <string name="day_fri">Пт</string>
     <string name="day_sat">Сб</string>
     <string name="day_sun">Вс</string>
-    <string name="aura_title">Аура профиля</string>
-    <string name="aura_sub">Цвет своего профиля</string>
-    <string name="aura_hint">Её видят другие в твоём профиле – здесь и в Desktop</string>
-    <string name="aura_star_only">Аура доступна со Star</string>
-    <string name="aura_custom">Свой цвет</string>
-    <string name="aura_failed">Не удалось сохранить ауру</string>
     <string name="relay_volume_ok">64 КБ проходит · %1$d кбит/с</string>
     <string name="relay_volume_cut">Обрыв после %1$d КБ – режется</string>
     <string name="relay_volume_tamper">Данные подменяются по дороге</string>
@@ -828,7 +819,6 @@
     <string name="skip_edge_silence">Пропускать тишину</string>
     <string name="errors_guide">Справочник по ошибкам</string>
     <string name="copy_profile_link">Скопировать ссылку на профиль</string>
-    <string name="star_valid_until">Star до %1$s</string>
     <string name="quality_sq_label">Экономия · SQ</string>
     <string name="quality_hq_label">Хорошо · HQ</string>
     <string name="quality_uq_label">Максимум · UQ</string>

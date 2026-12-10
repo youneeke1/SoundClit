@@ -93,7 +93,6 @@
     <string name="settings_storage_sub">다운로드 • 캐시 • 오프라인</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">버전 • 기기 • 진단</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">GitHub에 새 버전 %1$s이(가) 있습니다</string>
     <string name="tab_logs">로그</string>
     <string name="settings_logs_sub">네트워크 • 재생</string>
@@ -105,8 +104,6 @@
     <string name="tab_visual">화면</string>
     <string name="tab_storage">저장공간</string>
     <string name="tab_about">정보</string>
-    <string name="star_active">Star 활성화됨</string>
-    <string name="star_inactive">Star 비활성</string>
     <string name="storage_downloaded">다운로드한 트랙</string>
     <string name="storage_used_tracks">트랙</string>
     <string name="storage_other">기타</string>
@@ -486,12 +483,6 @@
     <string name="day_fri">금</string>
     <string name="day_sat">토</string>
     <string name="day_sun">일</string>
-    <string name="aura_title">프로필 오라</string>
-    <string name="aura_sub">내 프로필 색상</string>
-    <string name="aura_hint">다른 사람이 여기와 Desktop의 프로필에서 볼 수 있습니다</string>
-    <string name="aura_star_only">오라는 Star 기능입니다</string>
-    <string name="aura_custom">직접 선택</string>
-    <string name="aura_failed">오라를 저장하지 못했습니다</string>
     <string name="relay_volume_ok">64KB 통과 · %1$d kbit/s</string>
     <string name="relay_volume_cut">%1$dKB 이후 끊김 — 제한됨</string>
     <string name="relay_volume_tamper">전송 중 데이터가 변조됨</string>
@@ -823,7 +814,6 @@
     <string name="skip_edge_silence">무음 건너뛰기</string>
     <string name="errors_guide">오류 안내</string>
     <string name="copy_profile_link">프로필 링크 복사</string>
-    <string name="star_valid_until">Star 만료일 · %1$s</string>
     <string name="quality_sq_label">데이터 절약 · SQ</string>
     <string name="quality_hq_label">고음질 · HQ</string>
     <string name="quality_uq_label">최고 음질 · UQ</string>

@@ -22,7 +22,6 @@ object AccountData {
         LikedPlaylists.reset()
         LikedArtists.reset()
         BlockedArtists.reset()
-        Auras.reset()
         Support.reset()
         DiscordInfo.reset()
         LocalRadio.reset()

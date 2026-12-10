@@ -93,7 +93,6 @@
     <string name="settings_storage_sub">Downloads • Cache • Offline</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Version • Gerät • Diagnose</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">Neue Version %1$s auf GitHub verfügbar</string>
     <string name="tab_logs">Logs</string>
     <string name="settings_logs_sub">Netzwerk • Wiedergabe</string>
@@ -105,8 +104,6 @@
     <string name="tab_visual">Aussehen</string>
     <string name="tab_storage">Speicher</string>
     <string name="tab_about">Info</string>
-    <string name="star_active">Star ist aktiv</string>
-    <string name="star_inactive">Star ist nicht aktiv</string>
     <string name="storage_downloaded">Heruntergeladene Titel</string>
     <string name="storage_used_tracks">Titel</string>
     <string name="storage_other">Sonstiges</string>
@@ -486,12 +483,6 @@
     <string name="day_fri">Fr</string>
     <string name="day_sat">Sa</string>
     <string name="day_sun">So</string>
-    <string name="aura_title">Profil-Aura</string>
-    <string name="aura_sub">Farbe deines Profils</string>
-    <string name="aura_hint">Andere sehen sie in deinem Profil, hier und in Desktop</string>
-    <string name="aura_star_only">Aura ist eine Star-Funktion</string>
-    <string name="aura_custom">Eigene Farbe</string>
-    <string name="aura_failed">Aura konnte nicht gespeichert werden</string>
     <string name="relay_volume_ok">64 KB kommen durch · %1$d kbit/s</string>
     <string name="relay_volume_cut">Abbruch nach %1$d KB — gedrosselt</string>
     <string name="relay_volume_tamper">Daten werden unterwegs verändert</string>
@@ -823,7 +814,6 @@
     <string name="skip_edge_silence">Stille überspringen</string>
     <string name="errors_guide">Fehlerhilfe</string>
     <string name="copy_profile_link">Profillink kopieren</string>
-    <string name="star_valid_until">Star bis %1$s</string>
     <string name="quality_sq_label">Datensparend · SQ</string>
     <string name="quality_hq_label">Gut · HQ</string>
     <string name="quality_uq_label">Maximum · UQ</string>

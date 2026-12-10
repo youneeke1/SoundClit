@@ -195,7 +195,6 @@ object Startup {
         val app = context.applicationContext
         App.scope.launch { Dislikes.seed() }
         App.scope.launch { BlockedArtists.refresh() }
-        App.scope.launch { Auras.loadMine() }
         if (Prefs.offline) return
         App.scope.launch {
             launch { runCatching { Api.subscription() }.onSuccess { Prefs.saveStar(it.premium) } }

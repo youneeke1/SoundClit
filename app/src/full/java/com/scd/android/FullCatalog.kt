@@ -83,7 +83,7 @@ fun CatalogArtistDetail(id: String) {
             HeroPanel(glow = aura.first()) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.size(124.dp), contentAlignment = Alignment.Center) {
-                        AuraRing(spinning = NowPlaying.isPlaying && tracks.any { it.urn == NowPlaying.urn }, colors = aura, corner = 62.dp, modifier = Modifier.size(124.dp))
+                        GlowRing(spinning = NowPlaying.isPlaying && tracks.any { it.urn == NowPlaying.urn }, colors = aura, corner = 62.dp, modifier = Modifier.size(124.dp))
                         AsyncImage(
                             model = a.avatar_url,
                             contentDescription = null,

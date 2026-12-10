@@ -93,7 +93,6 @@
     <string name="settings_storage_sub">Téléchargements • Cache • Hors ligne</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Version • Appareil • Diagnostic</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">Nouvelle version %1$s disponible sur GitHub</string>
     <string name="tab_logs">Journaux</string>
     <string name="settings_logs_sub">Réseau • Lecture</string>
@@ -105,8 +104,6 @@
     <string name="tab_visual">Apparence</string>
     <string name="tab_storage">Stockage</string>
     <string name="tab_about">À propos</string>
-    <string name="star_active">Star est actif</string>
-    <string name="star_inactive">Star n’est pas actif</string>
     <string name="storage_downloaded">Titres téléchargés</string>
     <string name="storage_used_tracks">Titres</string>
     <string name="storage_other">Autre</string>
@@ -486,12 +483,6 @@
     <string name="day_fri">Ve</string>
     <string name="day_sat">Sa</string>
     <string name="day_sun">Di</string>
-    <string name="aura_title">Aura du profil</string>
-    <string name="aura_sub">La couleur de ton profil</string>
-    <string name="aura_hint">Les autres la voient sur votre profil, ici et sur Desktop</string>
-    <string name="aura_star_only">L’aura est réservée à Star</string>
-    <string name="aura_custom">Votre couleur</string>
-    <string name="aura_failed">Impossible d’enregistrer l’aura</string>
     <string name="relay_volume_ok">64 Ko passent · %1$d kbit/s</string>
     <string name="relay_volume_cut">Coupé après %1$d Ko — bridé</string>
     <string name="relay_volume_tamper">Les données sont modifiées en route</string>
@@ -823,7 +814,6 @@
     <string name="skip_edge_silence">Ignorer les silences</string>
     <string name="errors_guide">Guide des erreurs</string>
     <string name="copy_profile_link">Copier le lien du profil</string>
-    <string name="star_valid_until">Star jusqu’au %1$s</string>
     <string name="quality_sq_label">Économie de données · SQ</string>
     <string name="quality_hq_label">Bonne · HQ</string>
     <string name="quality_uq_label">Maximale · UQ</string>

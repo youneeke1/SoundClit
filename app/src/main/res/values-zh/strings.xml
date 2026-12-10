@@ -93,7 +93,6 @@
     <string name="settings_storage_sub">下载 • 缓存 • 离线</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">版本 • 设备 • 诊断</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">GitHub 上有新版本 %1$s</string>
     <string name="tab_logs">日志</string>
     <string name="settings_logs_sub">网络 • 播放</string>
@@ -105,8 +104,6 @@
     <string name="tab_visual">外观</string>
     <string name="tab_storage">存储</string>
     <string name="tab_about">关于</string>
-    <string name="star_active">Star 已激活</string>
-    <string name="star_inactive">Star 未激活</string>
     <string name="storage_downloaded">已下载的曲目</string>
     <string name="storage_used_tracks">曲目</string>
     <string name="storage_other">其他</string>
@@ -486,12 +483,6 @@
     <string name="day_fri">五</string>
     <string name="day_sat">六</string>
     <string name="day_sun">日</string>
-    <string name="aura_title">个人资料光环</string>
-    <string name="aura_sub">你的主页颜色</string>
-    <string name="aura_hint">其他人可在此处和 Desktop 的个人资料中看到</string>
-    <string name="aura_star_only">光环为 Star 功能</string>
-    <string name="aura_custom">自定义颜色</string>
-    <string name="aura_failed">无法保存光环</string>
     <string name="relay_volume_ok">64 KB 可通过 · %1$d kbit/s</string>
     <string name="relay_volume_cut">%1$d KB 后中断 —— 被限速</string>
     <string name="relay_volume_tamper">数据在传输中被篡改</string>
@@ -823,7 +814,6 @@
     <string name="skip_edge_silence">跳过静音</string>
     <string name="errors_guide">错误指南</string>
     <string name="copy_profile_link">复制个人资料链接</string>
-    <string name="star_valid_until">Star 有效期至 %1$s</string>
     <string name="quality_sq_label">省流量 · SQ</string>
     <string name="quality_hq_label">高音质 · HQ</string>
     <string name="quality_uq_label">最高音质 · UQ</string>

@@ -91,7 +91,6 @@
     <string name="settings_storage_sub">Downloads • Cache • Offline</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Version • Device • Diagnostics</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">New version %1$s available on GitHub</string>
     <string name="tab_logs">Logs</string>
     <string name="settings_logs_sub">Network • Playback</string>
@@ -103,8 +102,6 @@
     <string name="tab_visual">Appearance</string>
     <string name="tab_storage">Storage</string>
     <string name="tab_about">About</string>
-    <string name="star_active">Star is active</string>
-    <string name="star_inactive">Star is not active</string>
     <string name="storage_downloaded">Downloaded tracks</string>
     <string name="storage_used_tracks">Tracks</string>
     <string name="storage_other">Other</string>
@@ -488,12 +485,6 @@
     <string name="day_fri">Fr</string>
     <string name="day_sat">Sa</string>
     <string name="day_sun">Su</string>
-    <string name="aura_title">Profile aura</string>
-    <string name="aura_sub">Your profile color</string>
-    <string name="aura_hint">Others see it on your profile, in the app and on Desktop</string>
-    <string name="aura_star_only">Aura is a Star feature</string>
-    <string name="aura_custom">Your color</string>
-    <string name="aura_failed">Couldn\'t save the aura</string>
     <string name="relay_volume_ok">64 KB passes · %1$d kbit/s</string>
     <string name="relay_volume_cut">Cut after %1$d KB — throttled</string>
     <string name="relay_volume_tamper">Data is altered on the way</string>
@@ -829,7 +820,6 @@
     <string name="skip_edge_silence">Skip silence</string>
     <string name="errors_guide">Error guide</string>
     <string name="copy_profile_link">Copy profile link</string>
-    <string name="star_valid_until">Star until %1$s</string>
     <string name="quality_sq_label">Data saver · SQ</string>
     <string name="quality_hq_label">Good · HQ</string>
     <string name="quality_uq_label">Maximum · UQ</string>

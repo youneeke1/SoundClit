@@ -837,17 +837,6 @@ object Api {
         return getJson("$API_BASE/history/stats?period=$period&utcOffset=$offset", ListeningStats.serializer(), fresh)
     }
 
-    suspend fun userAura(urn: String): AuraInfo =
-        getJson("$API_BASE/users/${enc(urn)}/aura", AuraInfo.serializer(), fresh = true)
-
-    suspend fun setAura(id: String, hex: String?) {
-        val body = buildJsonObject {
-            put("aura_id", id)
-            if (hex != null) put("custom_hex", hex)
-        }
-        mutate("PUT", "/me/aura", jsonBody(body.toString()))
-    }
-
     suspend fun blockedArtists(): List<BlockedArtist> =
         getJson("$API_BASE/blocked-artists", BlockedList.serializer(), fresh = true).collection
 

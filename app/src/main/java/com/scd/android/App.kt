@@ -46,7 +46,6 @@ class App : Application(), ImageLoaderFactory {
         com.scd.android.cloud.Cloud.init(this)
         Dislikes.init(this)
         BlockedArtists.init(this)
-        Auras.init(this)
         LocalPlaylists.init(this)
         PlaylistSnapshots.init(this)
         ExternalAccounts.init(this)

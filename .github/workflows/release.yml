@@ -148,10 +148,6 @@ jobs:
             echo '```'
             cat dist/SHA256SUMS.txt
             echo '```'
-            echo
-            echo "## Лицензия"
-            echo
-            echo "Код базы распространяется по MIT, текст в \`UPSTREAM-LICENSE-MIT.txt\`, происхождение в \`UPSTREAM-SOURCE.txt\`."
           } > body.md
           cat body.md
 
@@ -162,7 +158,6 @@ jobs:
           tag="${{ github.event.inputs.tag || github.ref_name }}"
           gh release create "$tag" \
             dist/*.apk dist/SHA256SUMS.txt \
-            UPSTREAM-LICENSE-MIT.txt UPSTREAM-README.md UPSTREAM-SOURCE.txt \
             --title "SoundClit $tag" \
             --notes-file body.md \
             --draft \

@@ -256,10 +256,7 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                            Text(username ?: "—", Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            if (Prefs.star) StarBadge()
-                        }
+                        Text(username ?: "—", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         AccountSubtitle()
                     }
                 }
@@ -1114,32 +1111,6 @@ internal fun AccountSyncHelp(open: () -> Unit) {
 @Composable
 private fun NetworkSection() {
     val scope = rememberCoroutineScope()
-    Text(stringResource(R.string.api_server), modifier = Modifier.settingsAnchor(stringResource(R.string.api_server)), fontWeight = FontWeight.Medium)
-    Text(
-        stringResource(if (Prefs.star) R.string.api_server_hint else R.string.api_server_locked),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
-    )
-    listOf(
-        false to stringResource(R.string.api_server_main) + "  ·  api.scnative.dev",
-        true to stringResource(R.string.api_server_star) + "  ·  api-star.scnative.dev",
-    ).forEach { (star, label) ->
-        val selected = if (Prefs.star) Prefs.apiStar == star else !star
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .alpha(if (Prefs.star || !star) 1f else 0.5f)
-                .clickable(enabled = Prefs.star) { Prefs.changeApiStar(star) },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RadioButton(
-                selected = selected,
-                enabled = Prefs.star,
-                onClick = { Prefs.changeApiStar(star) },
-            )
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
     LaunchedEffect(Unit) { StorageHealth.check() }
     SettingSwitch(
         stringResource(R.string.storage_first),

@@ -93,7 +93,6 @@
     <string name="settings_storage_sub">Descargas • Caché • Sin conexión</string>
     <string name="settings_links_sub">GitHub</string>
     <string name="settings_system_sub">Versión • Dispositivo • Diagnóstico</string>
-    <string name="star_badge">Star</string>
     <string name="new_version">Nueva versión %1$s disponible en GitHub</string>
     <string name="tab_logs">Registros</string>
     <string name="settings_logs_sub">Red • Reproducción</string>
@@ -105,8 +104,6 @@
     <string name="tab_visual">Apariencia</string>
     <string name="tab_storage">Almacenamiento</string>
     <string name="tab_about">Acerca de</string>
-    <string name="star_active">Star está activo</string>
-    <string name="star_inactive">Star no está activo</string>
     <string name="storage_downloaded">Canciones descargadas</string>
     <string name="storage_used_tracks">Canciones</string>
     <string name="storage_other">Otros</string>
@@ -486,12 +483,6 @@
     <string name="day_fri">Vi</string>
     <string name="day_sat">Sá</string>
     <string name="day_sun">Do</string>
-    <string name="aura_title">Aura del perfil</string>
-    <string name="aura_sub">El color de tu perfil</string>
-    <string name="aura_hint">Los demás la ven en tu perfil, aquí y en Desktop</string>
-    <string name="aura_star_only">El aura es una función de Star</string>
-    <string name="aura_custom">Tu color</string>
-    <string name="aura_failed">No se pudo guardar el aura</string>
     <string name="relay_volume_ok">Pasan 64 KB · %1$d kbit/s</string>
     <string name="relay_volume_cut">Se corta tras %1$d KB: limitado</string>
     <string name="relay_volume_tamper">Los datos se alteran en el camino</string>
@@ -823,7 +814,6 @@
     <string name="skip_edge_silence">Saltar silencios</string>
     <string name="errors_guide">Guía de errores</string>
     <string name="copy_profile_link">Copiar enlace al perfil</string>
-    <string name="star_valid_until">Star hasta el %1$s</string>
     <string name="quality_sq_label">Ahorro de datos · SQ</string>
     <string name="quality_hq_label">Buena · HQ</string>
     <string name="quality_uq_label">Máxima · UQ</string>
